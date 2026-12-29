@@ -3,7 +3,7 @@
  * fetch: cache-first, 오프라인 폴백 포함
  * activate: 구버전 캐시 정리
  * rev 2026-12-29 (v4): 모션 1.5배속 + 폭탄·흔들기·특수 이벤트 대형 이펙트 반영 (캐시 이름 v4로 올림)
- * rev 2026-12-29 (v4-2): 빅/미드 배너가 이펙트 카드 위로 오도록 z-index 보완 — 재설치로 최신 index.html 다시 precache
+ * rev 2026-12-29 (v4-2): 빅/미드 배너 z-index 보완 + 흔들기 부채꼴을 배너 위쪽으로 배치 — 재설치로 최신 index.html 다시 precache
  */
 const CACHE_NAME = 'matgo-offline-v4';
 const PRECACHE = [

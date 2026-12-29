@@ -1289,7 +1289,13 @@
       if (!enabled()) return;
       const isAi = who !== "pl";
       const vw = window.innerWidth || 360, vh = window.innerHeight || 640;
-      const cx = vw / 2, cy = vh * 0.44;
+      // 테이블 실측으로 중심을 잡아 링은 가운데, 부채꼴 3장은 배너(가운데)를 가리지 않게 위쪽에 펼친다
+      let tr = null;
+      try { const tbl = document.querySelector(".table"); tr = tbl && tbl.getBoundingClientRect ? tbl.getBoundingClientRect() : null; } catch {}
+      const hasTr = !!(tr && tr.width > 0 && tr.height > 0);
+      const cx = hasTr ? tr.left + tr.width / 2 : vw / 2;
+      const cy = hasTr ? tr.top + tr.height / 2 : vh * 0.44;
+      const fanCy = hasTr ? tr.top + tr.height * 0.28 : vh * 0.28;
       shake(true);
       ringBurst(cx, cy, Math.min(vw, vh) * 0.62, { scale: 3.2, duration: 820, color: "gold" });
       ringBurst(cx, cy, Math.min(vw, vh) * 0.42, { scale: 3.6, duration: 660, color: "gold", delay: 110 });
@@ -1298,14 +1304,14 @@
       if (list.length >= 3) {
         let pre = null;
         try { pre = snap(); } catch {}
-        const w = Math.max(70, Math.min(120, vw * 0.2)), h = w * 78 / 48;
+        const w = Math.max(64, Math.min(108, vw * 0.19)), h = w * 78 / 48;
         const jobs = [];
         list.forEach((c, i) => {
           const from = pre ? (isAi ? pre.aiHand : pre.hand[c.id]) : null;
           if (!from) return;
           const el = makeCard(c, from, { back: isAi, cls: "fly-fan" });
           if (isAi) animFlip(el, { duration: 165 }).catch(() => {});
-          const target = rectWH(cx + (i - 1) * w * 0.86, cy + Math.abs(i - 1) * 8, w, h);
+          const target = rectWH(cx + (i - 1) * w * 0.86, fanCy + Math.abs(i - 1) * 8, w, h);
           jobs.push((async () => {
             await animFlight(el, from, target, { duration: fxMs(200), arc: 12, rot: (i - 1) * 16 });
             if (!alive(g)) { try { el.remove(); } catch {} return; }
