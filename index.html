@@ -925,7 +925,8 @@
 
   function stealPi(fromSide, toSide, count = 1) {
     let stolen = 0;
-    stealPi.last = null; // 모션용: 마지막으로 뺏어온 피 카드
+    stealPi.last = null; // 모션용: 이번 호출에서 마지막으로 뺏어온 피 카드
+    if (!stealPi.history) stealPi.history = [];
     // Prefer single pi first
     for (let i = 0; i < count; i++) {
       let idx = fromSide.cap.findIndex(c => c.type === "pi");
@@ -935,6 +936,7 @@
       toSide.cap.push(c);
       stolen++;
       stealPi.last = c;
+      stealPi.history.push(c);
     }
     return stolen;
   }
@@ -1216,6 +1218,14 @@
       if (mini) mini.style.opacity = "";
     }
 
+    // ④ 뺏어온 피 카드들: 상대 피 영역 → 내 피 영역으로 붉은/금빛 잔상과 함께 차례로 날아온다
+    async function stealMany(pre, oppKey, sideKey, cards, g) {
+      for (const c of (cards || [])) {
+        if (!alive(g)) return;
+        await stealPiFx(pre, oppKey, sideKey, c, g);
+      }
+    }
+
     // ① 손패 → 바닥 (맞는 패 없음: 그 자리에 툭 안착)
     async function handToFloor(pre, who, card, g) {
       const isAi = who !== "pl";
@@ -1253,7 +1263,7 @@
     }
 
     // ①③ 3장 뻑 먹기: 손패 → 바닥 3장 위로 → 반짝 → 4장 캡으로 수거 (+피 도둑)
-    async function handSweep(pre, who, card, handMatches, stolenCard, g) {
+    async function handSweep(pre, who, card, handMatches, stolenCards, g) {
       const isAi = who !== "pl";
       const stackR = pre.floorSlots[card.m];
       const from = isAi ? pre.aiHand : pre.hand[card.id];
@@ -1270,12 +1280,12 @@
       if (!alive(g)) return;
       const items = [{ card, from: dest }].concat(handMatches.map(c => ({ card: c, from: pre.floorCards[c.id] || dest })));
       await collectToCap(who, items, { duration: T.collect, stagger: 26 });
-      if (stolenCard) await stealPiFx(pre, who === "pl" ? "ai" : "pl", who, stolenCard, g);
+      await stealMany(pre, who === "pl" ? "ai" : "pl", who, stolenCards, g);
     }
 
     // ⑤ 폭탄: 손패 3장이 바닥으로 몰아치듯 → 화면 흔들림 + 섬광 → 4장 수거 (+피 도둑)
     async function bomb(pre, opts, g) {
-      const { who, handCards, floorCards, stolenCard } = opts;
+      const { who, handCards, floorCards, stolenCards } = opts;
       const isAi = who !== "pl";
       const m = handCards[0].m;
       const stackR = pre.floorSlots[m] || (floorCards[0] && pre.floorCards[floorCards[0].id]);
@@ -1297,7 +1307,7 @@
       if (!alive(g)) return;
       const items = handCards.map(c => ({ card: c, from: dest })).concat(floorCards.map(c => ({ card: c, from: pre.floorCards[c.id] || dest })));
       await collectToCap(who, items, { duration: T.collect, stagger: 22 });
-      if (stolenCard) await stealPiFx(pre, who === "pl" ? "ai" : "pl", who, stolenCard, g);
+      await stealMany(pre, who === "pl" ? "ai" : "pl", who, stolenCards, g);
     }
 
     function fromRectFor(pre, card, plan, drawnDest) {
@@ -1309,13 +1319,16 @@
 
     // ② 덱 뒤집기 → 바닥/매칭 지점 비행 → ③ 수거 비행 → ④ 피 뺏어오기
     async function resolveDraw(pre, plan, g) {
-      const { added, drawnStays, drawn, sideKey, oppKey, stolenCard } = plan;
+      const { added, drawnStays, drawn, sideKey, oppKey } = plan;
+      const stolenCards = plan.stolenCards || [];
+      const stolenSet = new Set(stolenCards.map(c => c.id));
+      const collectible = added.filter(c => !stolenSet.has(c.id));
       const deckR = pre.deck;
       if (!deckR) { dropGhost(); return; }
       const handSet = new Set(plan.handPair || []);
-      const handItems = added.filter(c => handSet.has(c.id)).map(c => ({ card: c, from: fromRectFor(pre, c, plan, null) })).filter(x => x.from);
-      const otherItems = added.filter(c => !handSet.has(c.id) && c.id !== drawn.id).map(c => ({ card: c, from: fromRectFor(pre, c, plan, null) })).filter(x => x.from);
-      const drawnCollected = added.some(c => c.id === drawn.id);
+      const handItems = collectible.filter(c => handSet.has(c.id)).map(c => ({ card: c, from: fromRectFor(pre, c, plan, null) })).filter(x => x.from);
+      const otherItems = collectible.filter(c => !handSet.has(c.id) && c.id !== drawn.id).map(c => ({ card: c, from: fromRectFor(pre, c, plan, null) })).filter(x => x.from);
+      const drawnCollected = collectible.some(c => c.id === drawn.id);
 
       // 손패 매칭분은 덱 비행과 동시에 캡으로 수거
       let handP = Promise.resolve();
@@ -1340,7 +1353,7 @@
         dropGhost();
         await handP;
         await collectToCap(sideKey, otherItems, { duration: T.collect, stagger: 24 });
-        if (stolenCard) await stealPiFx(pre, oppKey, sideKey, stolenCard, g);
+        await stealMany(pre, oppKey, sideKey, stolenCards, g);
         return;
       }
 
@@ -1356,7 +1369,7 @@
         markSlot(destSlot, "fx-land");
         dropGhost();
         await handP;
-        if (stolenCard) await stealPiFx(pre, oppKey, sideKey, stolenCard, g);
+        await stealMany(pre, oppKey, sideKey, stolenCards, g);
         return;
       }
 
@@ -1372,7 +1385,7 @@
       for (const it of otherItems) items.push({ card: it.card, from: it.from || destR });
       await collectToCap(sideKey, items, { duration: T.collect, stagger: 24 });
       await handP;
-      if (stolenCard) await stealPiFx(pre, oppKey, sideKey, stolenCard, g);
+      await stealMany(pre, oppKey, sideKey, stolenCards, g);
     }
 
     return {
@@ -1405,18 +1418,19 @@
     // Handle bomb (3 in hand + 1 on floor)
     if (forceShakeChoice === "bomb" && sameHand.length === 3 && sameFloor.length >= 1) {
       const fxPre = fxOn ? FX.snap() : null;
+      stealPi.history = [];
       side.bomb++;
       const handCards = side.hand.filter(c => c.m === card.m);
       side.hand = side.hand.filter(c => c.m !== card.m);
       G.floor = G.floor.filter(c => c.m !== card.m);
       side.cap.push(...handCards, ...sameFloor);
       const stolen = stealPi(opp, side, 1);
-      const stolenCard = stealPi.last;
+      const stolenCards = stealPi.history.slice();
       sfx.special();
       showBanner("💣 폭탄!!", stolen ? "피 1장 뺏음 · ×2배!" : "×2배!");
       if (fxPre) {
         render(); // 손패 3장이 빠진 상태를 먼저 반영하고, 오버레이 클론으로 몰아치는 모션을 보여 준다
-        try { await FX.bomb(fxPre, { who, handCards, floorCards: sameFloor, stolenCard }, fxGen); } catch {}
+        try { await FX.bomb(fxPre, { who, handCards, floorCards: sameFloor, stolenCards }, fxGen); } catch {}
         if (G !== roundRef || G.ended) return;
       } else {
         await sleep(550);
@@ -1443,7 +1457,7 @@
 
     let handMatches = G.floor.filter(c => c.m === card.m);
     let pickedFromHand = null;
-    let sweptStolen = null;
+    let sweptStolen = [];
 
     if (handMatches.length === 0) {
       G.floor.push(card);
@@ -1460,8 +1474,9 @@
       // 먹기 (3장 싹 먹기 + 피 1장 뺏기)
       G.floor = G.floor.filter(c => c.m !== card.m);
       side.cap.push(card, ...handMatches);
+      stealPi.history = [];
       const st = stealPi(opp, side, 1);
-      sweptStolen = stealPi.last;
+      sweptStolen = stealPi.history.slice();
       sfx.special();
       showBanner("🔥 뻑 먹기!", st ? "피 1장 뺏음!" : "4장 획득!");
     }
@@ -1501,6 +1516,7 @@
     const capStart = side.cap.length;
     const handPair = []; // 손패 매칭으로 바로 캡에 들어가는 패 id (모션 구분용)
     stealPi.last = null;
+    stealPi.history = []; // 이번 처리에서 뺏어온 피 카드들 (모션용)
     const drawn = G.deck.shift();
     sfx.slap();
 
@@ -1584,7 +1600,7 @@
           added,
           drawnStays: G.floor.some(c => c.id === drawn.id),
           drawn, sideKey: who, oppKey: who === "pl" ? "ai" : "pl",
-          stolenCard: stealPi.last, playedCard, handPair, handMonth
+          stolenCards: stealPi.history.slice(), playedCard, handPair, handMonth
         };
         await FX.resolveDraw(fxPre, plan, fxGen);
         fxDone = true;
