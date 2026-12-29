@@ -507,6 +507,7 @@
   }
   /* 특수 이벤트(쪽·따닥·싹쓸이·3장 뻑 먹기): 기본 배너보다 한 단계 크게 + 금빛 글로우 */
   .banner.mid {
+    z-index: 80; /* 비행 카드(#fxLayer z-index 70)보다 위에 표시 */
     font-size: 30px; padding: 12px 28px; border-color: #ffe169; color: #ffe88f;
     text-shadow: 0 0 14px rgba(255, 210, 90, 0.95), 0 0 30px rgba(255, 120, 40, 0.55);
     box-shadow: 0 0 26px 4px rgba(255, 200, 80, 0.6), 0 10px 30px rgba(0, 0, 0, 0.65);
@@ -514,6 +515,7 @@
   .banner.mid small { font-size: 14px; }
   /* 큰 이벤트(폭탄·흔들기): 훨씬 크고 박력 있는 팝 배너 */
   .banner.big {
+    z-index: 80; /* 폭탄·흔들기 이펙트 카드/링보다 위에 표시 */
     font-size: 42px; padding: 18px 38px; border-width: 3px; border-radius: 20px;
     border-color: #ffe169; color: #ffe88f; background: rgba(46, 9, 6, 0.95);
     text-shadow: 0 0 18px rgba(255, 190, 70, 1), 0 0 44px rgba(255, 90, 40, 0.9), 0 3px 0 rgba(90, 10, 0, 0.9);
