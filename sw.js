@@ -2,9 +2,9 @@
  * install: 앱 셸 + 아이콘 + 화투패 48장을 전부 precache
  * fetch: cache-first, 오프라인 폴백 포함
  * activate: 구버전 캐시 정리
- * rev 2026-12-29: 카드 모션 FX 반영 재설치 트리거 (캐시 이름은 v3 유지)
+ * rev 2026-12-29 (v4): 모션 1.5배속 + 폭탄·흔들기·특수 이벤트 대형 이펙트 반영 (캐시 이름 v4로 올림)
  */
-const CACHE_NAME = 'matgo-offline-v3';
+const CACHE_NAME = 'matgo-offline-v4';
 const PRECACHE = [
   '/',
   '/index.html',

@@ -26,6 +26,8 @@
     --cream: #fff8eb;
     --safe-b: env(safe-area-inset-bottom, 0px);
     --safe-t: env(safe-area-inset-top, 0px);
+    /* 모션 배속: CSS 애니메이션 기간 = 원래 기간 × --fx-speed. 스크립트의 FX_SPEED에서 덮어쓴다. */
+    --fx-speed: 1.5;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
   html, body {
@@ -174,7 +176,7 @@
   .deck-stack::after {
     content: "패"; font-size: 10px; opacity: 0.78; margin-top: 1px;
   }
-  .deck-stack.flipping { animation: pulseFlip 0.35s ease; }
+  .deck-stack.flipping { animation: pulseFlip calc(0.35s * var(--fx-speed, 1)) ease; }
   @keyframes pulseFlip { 0%{transform:scale(1)} 50%{transform:scale(1.1) rotate(-4deg)} 100%{transform:scale(1)} }
   .mult-tag {
     font-size: 10px; font-weight: 800; color: #1b1106;
@@ -312,7 +314,7 @@
     font-size: 24px; padding: 10px 22px; border-radius: 14px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.65);
     pointer-events: none; opacity: 0; z-index: 40;
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    transition: opacity calc(0.2s * var(--fx-speed, 1)) ease, transform calc(0.2s * var(--fx-speed, 1)) ease;
     text-align: center; white-space: nowrap;
   }
   .banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
@@ -436,7 +438,19 @@
     background: radial-gradient(circle, rgba(255,236,160,0.95) 0%, rgba(255,196,84,0.55) 42%, rgba(255,196,84,0) 72%);
     transform: translate(-50%, -50%) scale(0.4); opacity: 0;
   }
-  .fx-shake { animation: fxShake 0.34s ease; }
+  .fx-shake { animation: fxShake calc(0.34s * var(--fx-speed, 1)) ease; }
+  /* 큰 이벤트(폭탄·흔들기)용 묵직한 셰이크: 더 큰 진폭 + 살짝 회전 + 미세 확대 */
+  .fx-shake.fx-shake-big { animation: fxShakeBig calc(0.65s * var(--fx-speed, 1)) cubic-bezier(.3,.7,.4,1); }
+  @keyframes fxShakeBig {
+    0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+    12% { transform: translate(-13px, 6px) rotate(-0.9deg) scale(1.012); }
+    26% { transform: translate(12px, -6px) rotate(0.9deg) scale(1.012); }
+    40% { transform: translate(-10px, 4px) rotate(-0.6deg); }
+    55% { transform: translate(8px, -3px) rotate(0.5deg); }
+    70% { transform: translate(-5px, 2px) rotate(-0.3deg); }
+    85% { transform: translate(3px, -1px) rotate(0.15deg); }
+    100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  }
   @keyframes fxShake {
     0% { transform: translate(0, 0); }
     15% { transform: translate(-5px, 2px) rotate(-0.4deg); }
@@ -445,22 +459,76 @@
     75% { transform: translate(3px, -1px); }
     100% { transform: translate(0, 0); }
   }
-  .floor-slot.fx-match .hwatu { animation: fxMatchGlow 0.62s ease-out; }
+  .floor-slot.fx-match .hwatu { animation: fxMatchGlow calc(0.62s * var(--fx-speed, 1)) ease-out; }
   @keyframes fxMatchGlow {
     0% { box-shadow: 0 0 0 0 rgba(255,225,105,0); }
     28% { box-shadow: 0 0 0 3px #ffe169, 0 0 18px 5px rgba(255,225,105,0.9); }
     100% { box-shadow: 0 0 0 2px rgba(255,225,105,0.9), 0 0 10px rgba(255,225,105,0.45); }
   }
-  .floor-slot.fx-land .floor-stack { animation: fxLand 0.22s ease-out; }
+  .floor-slot.fx-land .floor-stack { animation: fxLand calc(0.22s * var(--fx-speed, 1)) ease-out; }
   @keyframes fxLand {
     0% { transform: translateY(-6px) scale(1.08); }
     60% { transform: translateY(1px) scale(0.98); }
     100% { transform: translateY(0) scale(1); }
   }
-  .banner.hit { animation: bannerHit 0.32s cubic-bezier(.2, 1.4, .4, 1); }
+  /* 큰 이벤트 이펙트: 충격파 링 · 스파크 · 비네트 (모두 #fxLayer 안에서만 생성되고 끝나면 제거) */
+  #fxLayer .fx-ring {
+    position: fixed; border-radius: 50%; pointer-events: none; z-index: 0; box-sizing: border-box;
+    border: 5px solid rgba(255, 214, 100, 0.95);
+    box-shadow: 0 0 22px 6px rgba(255, 190, 70, 0.85), inset 0 0 22px rgba(255, 190, 70, 0.6);
+    transform: translate(-50%, -50%) scale(0.15); opacity: 0;
+  }
+  #fxLayer .fx-ring.red {
+    border-color: rgba(255, 96, 60, 0.95);
+    box-shadow: 0 0 24px 8px rgba(255, 70, 40, 0.85), inset 0 0 22px rgba(255, 90, 50, 0.6);
+  }
+  #fxLayer .fx-spark {
+    position: fixed; pointer-events: none; z-index: 1; border-radius: 50%;
+    background: radial-gradient(circle, #fff7d6 0%, #ffd35a 45%, rgba(255, 160, 40, 0) 72%);
+    box-shadow: 0 0 10px 3px rgba(255, 190, 70, 0.85);
+    transform: translate(-50%, -50%); opacity: 0;
+  }
+  #fxLayer .fx-spark.red {
+    background: radial-gradient(circle, #ffe0c2 0%, #ff7a45 45%, rgba(255, 70, 30, 0) 72%);
+    box-shadow: 0 0 10px 3px rgba(255, 90, 50, 0.85);
+  }
+  #fxLayer .fx-vignette {
+    position: fixed; inset: 0; pointer-events: none; z-index: 3; opacity: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(255,120,40,0) 34%, rgba(255,120,40,0.30) 68%, rgba(255,40,24,0.62) 100%);
+  }
+  .fly-fan {
+    filter: drop-shadow(0 0 10px rgba(255, 210, 90, 0.95)) drop-shadow(0 0 20px rgba(255, 120, 40, 0.7));
+  }
+  .banner.hit { animation: bannerHit calc(0.32s * var(--fx-speed, 1)) cubic-bezier(.2, 1.4, .4, 1); }
   @keyframes bannerHit {
     0% { transform: translate(-50%, -50%) scale(0.55) rotate(-3deg); }
     60% { transform: translate(-50%, -50%) scale(1.14) rotate(1deg); }
+    100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+  }
+  /* 특수 이벤트(쪽·따닥·싹쓸이·3장 뻑 먹기): 기본 배너보다 한 단계 크게 + 금빛 글로우 */
+  .banner.mid {
+    font-size: 30px; padding: 12px 28px; border-color: #ffe169; color: #ffe88f;
+    text-shadow: 0 0 14px rgba(255, 210, 90, 0.95), 0 0 30px rgba(255, 120, 40, 0.55);
+    box-shadow: 0 0 26px 4px rgba(255, 200, 80, 0.6), 0 10px 30px rgba(0, 0, 0, 0.65);
+  }
+  .banner.mid small { font-size: 14px; }
+  /* 큰 이벤트(폭탄·흔들기): 훨씬 크고 박력 있는 팝 배너 */
+  .banner.big {
+    font-size: 42px; padding: 18px 38px; border-width: 3px; border-radius: 20px;
+    border-color: #ffe169; color: #ffe88f; background: rgba(46, 9, 6, 0.95);
+    text-shadow: 0 0 18px rgba(255, 190, 70, 1), 0 0 44px rgba(255, 90, 40, 0.9), 0 3px 0 rgba(90, 10, 0, 0.9);
+    box-shadow: 0 0 0 2px rgba(255, 120, 60, 0.55), 0 0 48px 10px rgba(255, 170, 60, 0.78), 0 14px 40px rgba(0, 0, 0, 0.7);
+  }
+  .banner.big small { font-size: 17px; margin-top: 4px; color: #fff2cc; }
+  .banner.big::before {
+    content: ""; position: absolute; inset: -46px; border-radius: 50%; pointer-events: none; z-index: -1;
+    background: radial-gradient(ellipse at center, rgba(255, 190, 60, 0.5) 0%, rgba(255, 90, 30, 0.25) 46%, rgba(255, 90, 30, 0) 72%);
+  }
+  .banner.big.hit { animation: bannerHitBig calc(0.62s * var(--fx-speed, 1)) cubic-bezier(.16, 1.5, .36, 1); }
+  @keyframes bannerHitBig {
+    0% { transform: translate(-50%, -50%) scale(0.28) rotate(-5deg); }
+    55% { transform: translate(-50%, -50%) scale(1.28) rotate(2deg); }
+    78% { transform: translate(-50%, -50%) scale(0.96) rotate(-0.6deg); }
     100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -624,6 +692,19 @@
 
 <script>
 (() => {
+  // ===== 모션 배속 (Card Motion FX) =====
+  // FX_SPEED 하나로 모든 모션 타이밍이 결정된다. 1 = 원래 속도(0.2배속=5배 느리게는 5), 1.5 = 1.5배 느리게.
+  // 예) "0.4배속 해줘" → FX_SPEED = 1 / 0.4 = 2.5 로 한 줄만 바꾸면 된다.
+  const FX_SPEED = 1.5;                          // 모션 배율 (1.5 = v3 대비 1.5배 느리게)
+  const FX_RATE = Number((1 / FX_SPEED).toFixed(4)); // 재생 속도 비율 (1.5배 느리게 = 0.6667배속)
+  const fxMs = (ms) => Math.max(0, Math.round(ms * FX_SPEED)); // 원래 ms → 배속 적용 ms
+  // CSS 애니메이션(fx-match·fx-flash·fx-shake·fx-land·banner.hit·pulseFlip)도 같은 배율을 쓰도록 변수를 심는다.
+  try {
+    if (document.documentElement && document.documentElement.style && typeof document.documentElement.style.setProperty === "function") {
+      document.documentElement.style.setProperty("--fx-speed", String(FX_SPEED));
+    }
+  } catch {}
+
   // ===== Persistent State (separate keys per item) =====
   const S = {
     getNum(k, def) { try { const v = localStorage.getItem(k); return v === null ? def : Number(v) || 0; } catch { return def; } },
@@ -941,14 +1022,18 @@
     return stolen;
   }
 
-  function showBanner(text, sub = "") {
+  // tier: "big"(폭탄·흔들기) | "mid"(쪽·따닥·싹쓸이·뻑 먹기) | 생략(일반)
+  function showBanner(text, sub = "", opts = {}) {
     const el = document.getElementById("banner");
+    el.classList.remove("hit", "big", "mid");
     el.innerHTML = text + (sub ? `<small>${sub}</small>` : "");
-    el.classList.remove("hit");
     void el.offsetWidth;
+    if (opts.tier === "big") el.classList.add("big");
+    else if (opts.tier === "mid") el.classList.add("mid");
     el.classList.add("show", "hit");
     clearTimeout(showBanner._t);
-    showBanner._t = setTimeout(() => el.classList.remove("show", "hit"), 1300);
+    const hold = opts.hold || 1300;
+    showBanner._t = setTimeout(() => el.classList.remove("show", "hit", "big", "mid"), fxMs(hold));
   }
   function setHint(t) { document.getElementById("hintBar").textContent = t; }
 
@@ -956,7 +1041,10 @@
   // 외부 라이브러리 없이 getBoundingClientRect + 오버레이 클론 + Web Animations로 패 움직임을 보여 준다.
   // Node 테스트 하네스(rAF·DOM 없음)나 prefers-reduced-motion 환경에서는 enabled()가 false라 전부 즉시 스킵된다.
   const FX = (() => {
-    const T = { hand: 230, deck: 245, hold: 70, collect: 250, steal: 230, sweep: 230, bomb: 210 };
+    const T = {
+      hand: fxMs(230), deck: fxMs(245), hold: fxMs(70), collect: fxMs(250),
+      steal: fxMs(230), sweep: fxMs(230), bomb: fxMs(210)
+    };
     const hasDOM = typeof document !== "undefined" && !!document.body && typeof window.requestAnimationFrame === "function";
     const reduceMQ = (typeof window.matchMedia === "function") ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
     let ghost = null;      // 바닥에 매칭되어 잠깐 머무는 손패 클론
@@ -1004,7 +1092,7 @@
       try {
         const l = document.getElementById("fxLayer");
         if (l) l.innerHTML = "";
-        document.querySelectorAll(".fx-shake").forEach(n => n.classList.remove("fx-shake"));
+        document.querySelectorAll(".fx-shake").forEach(n => n.classList.remove("fx-shake", "fx-shake-big"));
         document.querySelectorAll(".fx-match, .fx-land").forEach(n => n.classList.remove("fx-match", "fx-land"));
       } catch {}
     }
@@ -1029,7 +1117,7 @@
             }));
           }
         } catch {}
-        setTimeout(finish, dur + delay + 140);
+        setTimeout(finish, dur + delay + fxMs(140));
       });
     }
 
@@ -1090,7 +1178,7 @@
       return tween(el._flip, [
         { transform: "rotateY(0deg)" },
         { transform: "rotateY(180deg)" }
-      ], { duration: opts.duration || 175, delay: opts.delay || 0, easing: "ease-in-out" });
+      ], { duration: fxMs(opts.duration || 175), delay: opts.delay || 0, easing: "ease-in-out" });
     }
 
     function flash(rect, size = 2, duration = 260) {
@@ -1107,18 +1195,135 @@
           { opacity: 0, transform: "translate(-50%,-50%) scale(0.35)" },
           { opacity: 1, transform: "translate(-50%,-50%) scale(0.85)", offset: 0.35 },
           { opacity: 0, transform: "translate(-50%,-50%) scale(1.25)" }
-        ], { duration, easing: "ease-out" }).then(() => { try { f.remove(); } catch {} });
+        ], { duration: fxMs(duration), easing: "ease-out" }).then(() => { try { f.remove(); } catch {} });
       } catch {}
     }
 
-    function shake() {
+    function shake(big = false) {
       try {
         const t = document.querySelector(".table");
         if (!t) return;
-        t.classList.remove("fx-shake");
+        t.classList.remove("fx-shake", "fx-shake-big");
         void t.offsetWidth;
         t.classList.add("fx-shake");
-        setTimeout(() => t.classList.remove("fx-shake"), 460);
+        if (big) t.classList.add("fx-shake-big");
+        setTimeout(() => t.classList.remove("fx-shake", "fx-shake-big"), fxMs(big ? 700 : 460));
+      } catch {}
+    }
+
+    // ----- 큰 이벤트 이펙트: 충격파 링 · 스파크 · 비네트 (전부 #fxLayer 안에서만) -----
+    function ringBurst(cx, cy, size, opts = {}) {
+      try {
+        const r = document.createElement("div");
+        r.className = "fx-ring" + (opts.color === "red" ? " red" : "");
+        r.style.left = cx + "px"; r.style.top = cy + "px";
+        r.style.width = size + "px"; r.style.height = size + "px";
+        layer().appendChild(r);
+        const to = opts.scale || 2.6;
+        tween(r, [
+          { opacity: 0, transform: "translate(-50%,-50%) scale(0.12)" },
+          { opacity: 1, transform: "translate(-50%,-50%) scale(" + (to * 0.45).toFixed(3) + ")", offset: 0.25 },
+          { opacity: 0, transform: "translate(-50%,-50%) scale(" + to + ")" }
+        ], { duration: fxMs(opts.duration || 620), delay: fxMs(opts.delay || 0), easing: "cubic-bezier(.15,.7,.25,1)" }).then(() => { try { r.remove(); } catch {} });
+      } catch {}
+    }
+
+    function sparkBurst(cx, cy, count, opts = {}) {
+      try {
+        const vw = window.innerWidth || 360, vh = window.innerHeight || 640;
+        const dur = fxMs(opts.duration || 720);
+        const maxR = opts.radius || Math.max(vw, vh) * 0.3;
+        for (let i = 0; i < count; i++) {
+          const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
+          const d = maxR * (0.4 + Math.random() * 0.6);
+          const sz = (opts.size || 8) * (0.6 + Math.random() * 0.9);
+          const s = document.createElement("div");
+          s.className = "fx-spark" + (i % 3 === 1 ? " red" : "");
+          s.style.left = cx + "px"; s.style.top = cy + "px";
+          s.style.width = sz.toFixed(1) + "px"; s.style.height = sz.toFixed(1) + "px";
+          layer().appendChild(s);
+          const dx = Math.cos(a) * d, dy = Math.sin(a) * d;
+          const rot = Math.round(Math.random() * 360);
+          tween(s, [
+            { opacity: 1, transform: "translate(-50%,-50%) scale(1) rotate(0deg)" },
+            { opacity: 1, transform: "translate(calc(-50% + " + (dx * 0.6).toFixed(1) + "px), calc(-50% + " + (dy * 0.6).toFixed(1) + "px)) scale(0.9) rotate(" + Math.round(rot * 0.6) + "deg)", offset: 0.55 },
+            { opacity: 0, transform: "translate(calc(-50% + " + dx.toFixed(1) + "px), calc(-50% + " + dy.toFixed(1) + "px)) scale(0.15) rotate(" + rot + "deg)" }
+          ], { duration: Math.round(dur * (0.8 + Math.random() * 0.4)), delay: fxMs(opts.delay || 0), easing: "cubic-bezier(.12,.65,.3,1)" }).then(() => { try { s.remove(); } catch {} });
+        }
+      } catch {}
+    }
+
+    function vignette(duration = 760) {
+      try {
+        const v = document.createElement("div");
+        v.className = "fx-vignette";
+        layer().appendChild(v);
+        tween(v, [
+          { opacity: 0 },
+          { opacity: 1, offset: 0.18 },
+          { opacity: 0.85, offset: 0.5 },
+          { opacity: 0 }
+        ], { duration: fxMs(duration), easing: "ease-out" }).then(() => { try { v.remove(); } catch {} });
+      } catch {}
+    }
+
+    // 폭탄: 착지 지점에서 금/붉은 충격파 링 3겹 + 방사형 스파크 + 화면 전체 비네트
+    function blast(rect) {
+      try {
+        const vw = window.innerWidth || 360, vh = window.innerHeight || 640;
+        const cx = rect ? rect.cx : vw / 2, cy = rect ? rect.cy : vh / 2;
+        const base = Math.min(vw, vh) * 0.3;
+        vignette(840);
+        ringBurst(cx, cy, base * 1.25, { scale: 3.2, duration: 840, color: "gold" });
+        ringBurst(cx, cy, base * 0.9, { scale: 3.6, duration: 680, color: "red", delay: 80 });
+        ringBurst(cx, cy, base * 0.55, { scale: 4.0, duration: 560, color: "gold", delay: 160 });
+        sparkBurst(cx, cy, 26, { radius: Math.max(vw, vh) * 0.42, duration: 920, size: 10 });
+        sparkBurst(cx, cy, 12, { radius: Math.min(vw, vh) * 0.3, duration: 620, size: 13, delay: 50 });
+      } catch {}
+    }
+
+    // 흔들기: 묵직한 셰이크 + 대형 황금 충격파 링 2겹 + 스파크 + 손패 3장 부채꼴 공개
+    async function shakeBlast(who, cards, g) {
+      if (!enabled()) return;
+      const isAi = who !== "pl";
+      const vw = window.innerWidth || 360, vh = window.innerHeight || 640;
+      const cx = vw / 2, cy = vh * 0.44;
+      shake(true);
+      ringBurst(cx, cy, Math.min(vw, vh) * 0.62, { scale: 3.2, duration: 820, color: "gold" });
+      ringBurst(cx, cy, Math.min(vw, vh) * 0.42, { scale: 3.6, duration: 660, color: "gold", delay: 110 });
+      sparkBurst(cx, cy, 18, { radius: Math.max(vw, vh) * 0.34, duration: 820, size: 8 });
+      const list = (cards || []).slice(0, 3);
+      if (list.length >= 3) {
+        let pre = null;
+        try { pre = snap(); } catch {}
+        const w = Math.max(70, Math.min(120, vw * 0.2)), h = w * 78 / 48;
+        const jobs = [];
+        list.forEach((c, i) => {
+          const from = pre ? (isAi ? pre.aiHand : pre.hand[c.id]) : null;
+          if (!from) return;
+          const el = makeCard(c, from, { back: isAi, cls: "fly-fan" });
+          if (isAi) animFlip(el, { duration: 165 }).catch(() => {});
+          const target = rectWH(cx + (i - 1) * w * 0.86, cy + Math.abs(i - 1) * 8, w, h);
+          jobs.push((async () => {
+            await animFlight(el, from, target, { duration: fxMs(200), arc: 12, rot: (i - 1) * 16 });
+            if (!alive(g)) { try { el.remove(); } catch {} return; }
+            await sleep(fxMs(200));
+            try { await tween(el, [{ opacity: 1 }, { opacity: 0 }], { duration: fxMs(170), easing: "ease-out" }); } catch {}
+            try { el.remove(); } catch {}
+          })());
+        });
+        if (jobs.length) await Promise.all(jobs);
+      }
+      await sleep(fxMs(120));
+    }
+
+    // 쪽·따닥·싹쓸이·3장 뻑 먹기: 기본 매칭보다 한 단계 큰 금빛 링 펄스 + 소량 스파크
+    function specialPulse() {
+      try {
+        const vw = window.innerWidth || 360, vh = window.innerHeight || 640;
+        const cx = vw / 2, cy = vh * 0.44;
+        ringBurst(cx, cy, Math.min(vw, vh) * 0.5, { scale: 2.4, duration: 620, color: "gold" });
+        sparkBurst(cx, cy, 10, { radius: Math.min(vw, vh) * 0.32, duration: 620, size: 7 });
       } catch {}
     }
 
@@ -1183,7 +1388,7 @@
 
     async function collectToCap(sideKey, items, opts = {}) {
       const dur = opts.duration || T.collect;
-      const stagger = opts.stagger === undefined ? 24 : opts.stagger;
+      const stagger = fxMs(opts.stagger === undefined ? 24 : opts.stagger);
       const tasks = [];
       let i = 0;
       for (const it of items) {
@@ -1258,7 +1463,7 @@
       if (!alive(g)) { try { el.remove(); } catch {} return; }
       dropGhost();
       ghost = el;
-      ghostTimer = setTimeout(() => { if (ghost === el) dropGhost(); }, 2600);
+      ghostTimer = setTimeout(() => { if (ghost === el) dropGhost(); }, fxMs(2600));
       markSlot(slot, "fx-match");
     }
 
@@ -1276,7 +1481,7 @@
       try { el.remove(); } catch {}
       if (!alive(g)) return;
       flash(dest, 2.1, 280);
-      await sleep(80);
+      await sleep(fxMs(80));
       if (!alive(g)) return;
       const items = [{ card, from: dest }].concat(handMatches.map(c => ({ card: c, from: pre.floorCards[c.id] || dest })));
       await collectToCap(who, items, { duration: T.collect, stagger: 26 });
@@ -1301,9 +1506,10 @@
       });
       await Promise.all(jobs);
       if (!alive(g)) return;
-      shake();
+      shake(true);
       flash(dest, 2.5, 300);
-      await sleep(90);
+      blast(dest);
+      await sleep(fxMs(90));
       if (!alive(g)) return;
       const items = handCards.map(c => ({ card: c, from: dest })).concat(floorCards.map(c => ({ card: c, from: pre.floorCards[c.id] || dest })));
       await collectToCap(who, items, { duration: T.collect, stagger: 22 });
@@ -1390,7 +1596,7 @@
 
     return {
       enabled, gen: () => gen, alive, clear, snap, dropGhost,
-      handToFloor, handToMatch, handSweep, bomb, resolveDraw
+      handToFloor, handToMatch, handSweep, bomb, resolveDraw, shakeBlast, specialPulse
     };
   })();
 
@@ -1427,7 +1633,7 @@
       const stolen = stealPi(opp, side, 1);
       const stolenCards = stealPi.history.slice();
       sfx.special();
-      showBanner("💣 폭탄!!", stolen ? "피 1장 뺏음 · ×2배!" : "×2배!");
+      showBanner("💣 폭탄!!", stolen ? "피 1장 뺏음 · ×2배!" : "×2배!", { tier: "big", hold: 1900 });
       if (fxPre) {
         render(); // 손패 3장이 빠진 상태를 먼저 반영하고, 오버레이 클론으로 몰아치는 모션을 보여 준다
         try { await FX.bomb(fxPre, { who, handCards, floorCards: sameFloor, stolenCards }, fxGen); } catch {}
@@ -1443,8 +1649,9 @@
     if (forceShakeChoice === "shake") {
       side.shake++;
       sfx.special();
-      showBanner("🌀 흔들기!", "이번 판 ×2배!");
-      await sleep(450);
+      showBanner("🌀 흔들기!", "이번 판 ×2배!", { tier: "big", hold: 1900 });
+      if (fxOn) { try { await FX.shakeBlast(who, sameHand, fxGen); } catch {} }
+      else await sleep(450);
       if (G !== roundRef) return;
     }
 
@@ -1478,7 +1685,7 @@
       const st = stealPi(opp, side, 1);
       sweptStolen = stealPi.history.slice();
       sfx.special();
-      showBanner("🔥 뻑 먹기!", st ? "피 1장 뺏음!" : "4장 획득!");
+      showBanner("🔥 뻑 먹기!", st ? "피 1장 뺏음!" : "4장 획득!", { tier: "mid", hold: 1650 });
     }
 
     render();
@@ -1492,7 +1699,7 @@
           else await FX.handToMatch(fxPre, who, card, handMatches, fxGen);
         } catch {}
       };
-      await Promise.all([act(), sleep(320)]);
+      await Promise.all([act(), sleep(fxMs(320))]);
     } else {
       await sleep(320);
     }
@@ -1588,7 +1795,9 @@
       sfx.special();
     }
 
-    if (events.length) showBanner(events.join(" · "));
+    const specialEvent = events.some(e => /쪽|따닥|뻑 먹기|싹쓸이/.test(e));
+    if (events.length) showBanner(events.join(" · "), "", specialEvent ? { tier: "mid", hold: 1650 } : {});
+    if (specialEvent && fxPre) { try { FX.specialPulse(); } catch {} }
     render();
 
     // ② 덱 뒤집기 → 바닥/매칭 지점 착지 → ③ 수거 비행 → ④ 피 뺏어오기
@@ -1623,7 +1832,7 @@
           side.go++; side.lastGoScore = sc.basePts;
           sfx.go();
           showBanner(`${opponentName} ${side.go}고!`, `현재 ${calcScore(side).pts}점`);
-          await sleep(800);
+          await sleep(fxOn ? fxMs(800) : 800);
           finishTurn(who);
         } else {
           endRound("ai");
@@ -1659,7 +1868,7 @@
     if (G.turn === "pl" && G.pl.hand.length === 0) G.turn = "ai";
     setHint(G.turn === "pl" ? "내 차례! 낼 패를 눌러 주세요." : `${withJosa(opponentName, "이", "가")} 생각 중...`);
     render();
-    if (G.turn === "ai") setTimeout(aiTurn, 720);
+    if (G.turn === "ai") setTimeout(aiTurn, FX.enabled() ? fxMs(720) : 720);
   }
 
   function aiTurn() {
