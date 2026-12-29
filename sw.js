@@ -3,7 +3,7 @@
  * fetch: cache-first, 오프라인 폴백 포함
  * activate: 구버전 캐시 정리
  */
-const CACHE_NAME = 'matgo-offline-v1';
+const CACHE_NAME = 'matgo-offline-v2';
 const PRECACHE = [
   '/',
   '/index.html',

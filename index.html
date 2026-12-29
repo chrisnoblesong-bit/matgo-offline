@@ -416,7 +416,7 @@
     <div class="zone-head">
       <div class="who">
         <span class="turn-dot"></span>
-        <span>오이피클 AI</span>
+        <span id="aiName">상대</span>
         <span class="badge" id="aiSun" style="display:none">선</span>
         <span class="badge go" id="aiGoBadge" style="display:none"></span>
         <span class="badge shake" id="aiShakeBadge" style="display:none"></span>
@@ -495,18 +495,6 @@
   </div>
 </div>
 
-<!-- Gukjin Modal -->
-<div class="modal-bg" id="gukjinModal">
-  <div class="modal">
-    <h2>🍶 9월 국진 선택</h2>
-    <p>국진(열끗)을 <b>쌍피(피 2장)</b>로 옮길까요? 한 번 정하면 이 판 동안 유지돼요.</p>
-    <div class="btn-row">
-      <button class="btn btn-sub" id="btnGukjinYeol">열끗 유지</button>
-      <button class="btn btn-stop" id="btnGukjinPi">쌍피로 이동!</button>
-    </div>
-  </div>
-</div>
-
 <!-- Result Modal -->
 <div class="modal-bg" id="resultModal">
   <div class="modal">
@@ -543,11 +531,12 @@
     <div class="rule-text" style="margin-top:10px">
       <b>적용 규칙 요약</b><br>
       • 48장 화투 · 각 10장 / 바닥 8장 / 더미 20장<br>
-      • <b>7점 이상</b>이면 고/스톱 (1고 +1, 2고 +2, 3고 +3·×2배, 4고 ×4배…)<br>
-      • 광(3광 3점/비광 포함 2점, 4광 4점, 5광 15점) · 고도리 5점 · 홍단/청단/초단 각 3점<br>
+      • <b>7점 이상</b>이면 고/스톱 (1고 +1점, 2고 +2점, 3고 +3점·×2배, 4고 ×4배…)<br>
+      • 광(3광 3점/비광 포함 2점, 4광 4점, 5광 15점) · 고도리(2·4·8월 새 3장) 5점 · 홍단/청단/초단 각 3점<br>
       • 열끗 5장+ (1점+), 띠 5장+ (1점+), 피 10장+ (1점+, 쌍피=2장)<br>
-      • <b>쪽·따닥·싹쓸이</b>(피 1장 뺏기), <b>뻑</b>(3장 쌓기), <b>흔들기·폭탄</b>(×2배), <b>피박·광박·멍따</b>(×2배)<br>
-      • 9월 국진 열끗↔쌍피 선택 가능, 나가리 시 다음 판 ×2배!<br>
+      • <b>쪽·따닥·싹쓸이</b>(피 1장 뺏기), <b>뻑</b>(3장 쌓기), <b>흔들기·폭탄</b>(×2배, 여러 번 겹치면 제곱), <b>피박·광박·멍따</b>(×2배)<br>
+      • 피박: 승자 피 10장+ &amp; 패자 피 1~7장 · 광박: 승자 3광+ &amp; 패자 광 0장 · 멍따: 열끗 7장+<br>
+      • 점수 = (기본 점수 + 고 가산점) × 배수 · 9월 국진은 일반 열끗 · 나가리 시 다음 판 ×2배(최대 ×8)<br>
       • 오프라인에서도 완전 동작 (네트워크 불필요)
     </div>
     <div style="font-size:10px;line-height:1.45;text-align:center;opacity:0.62;margin-top:8px">
@@ -595,7 +584,7 @@
   const sfx = {
     slap() { beep(220, 0.06, "square", 0.08); beep(120, 0.08, "triangle", 0.12, 0.02); },
     match() { beep(520, 0.08, "triangle", 0.11); beep(740, 0.1, "triangle", 0.11, 0.06); },
-    bonus() { beep(587, 0.09, "sine", 0.12); beep(784, 0.1, "sine", 0.12, 0.08); beep(1046, 0.18, "sine", 0.14, 0.16); },
+    special() { beep(587, 0.09, "sine", 0.12); beep(784, 0.1, "sine", 0.12, 0.08); beep(1046, 0.18, "sine", 0.14, 0.16); },
     bad() { beep(240, 0.14, "sawtooth", 0.07); beep(170, 0.22, "sawtooth", 0.07, 0.12); },
     go() { beep(440, 0.12, "triangle", 0.14); beep(554, 0.12, "triangle", 0.14, 0.11); beep(659, 0.25, "triangle", 0.15, 0.22); },
     win() { [523,659,784,1046].forEach((f,i)=>beep(f,0.2,"triangle",0.13,i*0.09)); },
@@ -704,6 +693,29 @@
   let nextRoundMult = 1; // 나가리 2배
   let busy = false;
 
+  // ===== 상대 이름: 판을 새로 시작할 때마다 뽑는 랜덤 닉네임 =====
+  const OPPONENT_NAMES = [
+    "타짜 영철", "고스톱 장인", "화투판 호랑이", "광박 마스터", "홍단 수집가",
+    "한방 인생", "달밤의 선비", "민수네 삼촌", "옆집 바둑이", "쌍피 사냥꾼",
+    "운빨 천재", "야간 참새", "매조 도사", "오동잎 신사", "벚꽃 꾼",
+    "판돈 수호자", "피박 요정", "고도리 명인", "흔들기 대마왕", "자정의 화투꾼",
+  ];
+  let opponentName = "";
+  function pickOpponentName() {
+    let name = OPPONENT_NAMES[Math.floor(Math.random() * OPPONENT_NAMES.length)];
+    if (name === opponentName) {
+      // 직전 판과 같은 이름은 건너뛰고 바로 다음 이름을 쓴다
+      const i = OPPONENT_NAMES.indexOf(name);
+      name = OPPONENT_NAMES[(i + 1) % OPPONENT_NAMES.length];
+    }
+    return name;
+  }
+  function withJosa(name, afterBatchim, afterVowel) {
+    const code = name.charCodeAt(name.length - 1);
+    const hasBatchim = code >= 0xAC00 && code <= 0xD7A3 && (code - 0xAC00) % 28 !== 0;
+    return name + (hasBatchim ? afterBatchim : afterVowel);
+  }
+
   function shuffle(arr) {
     const a = arr.slice();
     for (let i = a.length - 1; i > 0; i--) {
@@ -714,10 +726,11 @@
   }
 
   function newSide() {
-    return { hand: [], cap: [], go: 0, lastGoScore: 0, shake: 0, bomb: 0, ppeokCount: 0, gukjinDecided: false };
+    return { hand: [], cap: [], go: 0, lastGoScore: 0, shake: 0, bomb: 0, ppeokCount: 0 };
   }
 
   function startRound() {
+    opponentName = pickOpponentName();
     const deck = shuffle(buildDeck());
     // Deal 10 each, 8 floor; avoid 4 of same month on floor
     let floor = deck.splice(0, 8);
@@ -740,7 +753,7 @@
     G.pl.hand = deck.splice(0, 10).sort((a,b) => a.m - b.m || a.id - b.id);
     G.ai.hand = deck.splice(0, 10).sort((a,b) => a.m - b.m || a.id - b.id);
     busy = false;
-    setHint(G.turn === "pl" ? "내 차례! 낼 패를 눌러 주세요." : "오이피클 AI가 패를 고르는 중...");
+    setHint(G.turn === "pl" ? "내 차례! 낼 패를 눌러 주세요." : `${withJosa(opponentName, "이", "가")} 패를 고르는 중...`);
     render();
     if (G.turn === "ai") setTimeout(aiTurn, 750);
   }
@@ -754,7 +767,7 @@
   function piCount(cards) {
     let n = 0;
     for (const c of cards) {
-      if (c.type === "ssangpi" || (c.tag === "gukjin" && c.asPi)) n += 2;
+      if (c.type === "ssangpi") n += 2;
       else if (c.type === "pi") n += 1;
     }
     return n;
@@ -764,7 +777,7 @@
     const cap = side.cap;
     const gwang = cap.filter(c => c.type === "gwang");
     const hasBi = gwang.some(c => c.tag === "bigwang");
-    const yeol = cap.filter(c => c.type === "yeol" && !c.asPi);
+    const yeol = cap.filter(c => c.type === "yeol"); // 9월 국진도 그냥 열끗 1장
     const tti = cap.filter(c => c.type === "tti");
     const pi = piCount(cap);
 
@@ -779,7 +792,7 @@
     }
 
     const birds = yeol.filter(c => c.tag === "bird").length;
-    if (birds === 3) { pts += 5; details.push(["고도리", 5]); }
+    if (birds >= 3) { pts += 5; details.push(["고도리", 5]); }
     if (yeol.length >= 5) { const p = yeol.length - 4; pts += p; details.push([`열끗 ${yeol.length}장`, p]); }
 
     const hong = tti.filter(c => c.tag === "hong").length;
@@ -792,13 +805,15 @@
 
     if (pi >= 10) { const p = pi - 9; pts += p; details.push([`피 ${pi}장`, p]); }
 
+    // 고 가산점은 배수를 곱하기 전 기본 점수에 더한다(1고 +1, 2고 +2, 3고 +3 …)
+    const basePts = pts;
     if (side.go > 0) {
       pts += side.go;
-      details.push([`${side.go}고 보너스`, side.go]);
+      details.push([`${side.go}고`, side.go]);
     }
 
     return {
-      pts, details,
+      pts, basePts, details,
       gwangCnt: gwang.length,
       yeolCnt: yeol.length,
       ttiCnt: tti.length,
@@ -806,35 +821,30 @@
     };
   }
 
+  // 최종 점수 = (기본 점수 + 고 가산점) × 배수
+  // 배수: 나가리 ×N · 3고부터 ×2·×4·×8… · 흔들기/폭탄 ×2^(횟수) · 피박·광박·멍따 각 ×2 (이긴 쪽 기준)
   function calcFinal(winnerKey) {
     const winSide = G[winnerKey];
     const loseKey = winnerKey === "pl" ? "ai" : "pl";
     const loseSide = G[loseKey];
     const ws = calcScore(winSide);
     const ls = calcScore(loseSide);
-    let total = ws.pts;
     const mults = [];
-    let m = G.multBase;
-    if (G.multBase > 1) mults.push([`나가리 ×${G.multBase}`, G.multBase]);
+    let m = 1;
+    const pushMult = (label, factor) => { m *= factor; mults.push([`${label} ×${factor}`, factor]); };
 
-    if (winSide.go >= 3) {
-      const gm = Math.pow(2, winSide.go - 2);
-      m *= gm; mults.push([`${winSide.go}고 배수 ×${gm}`, gm]);
-    }
-    if (winSide.shake + winSide.bomb > 0) {
-      const sm = Math.pow(2, winSide.shake + winSide.bomb);
-      m *= sm; mults.push([`흔들기/폭탄 ×${sm}`, sm]);
-    }
-    if (ws.piCnt >= 10 && ls.piCnt > 0 && ls.piCnt <= 7) {
-      m *= 2; mults.push(["피박 ×2", 2]);
-    }
-    if (ws.gwangCnt >= 3 && ls.gwangCnt === 0) {
-      m *= 2; mults.push(["광박 ×2", 2]);
-    }
-    if (ws.yeolCnt >= 7) {
-      m *= 2; mults.push(["멍따 ×2", 2]);
-    }
-    total *= m;
+    if (G.multBase > 1) pushMult("나가리", G.multBase);
+    if (winSide.go >= 3) pushMult(`${winSide.go}고`, Math.pow(2, winSide.go - 2));
+
+    // 흔들기·폭탄은 이긴 쪽이 외친 횟수만 센다(진 쪽·상대가 외친 것은 곱하지 않음)
+    const sb = winSide.shake + winSide.bomb;
+    if (sb > 0) pushMult("흔들기·폭탄", Math.pow(2, sb));
+
+    if (ws.piCnt >= 10 && ls.piCnt >= 1 && ls.piCnt <= 7) pushMult("피박", 2); // 패자 피 0장은 피박 아님
+    if (ws.gwangCnt >= 3 && ls.gwangCnt === 0) pushMult("광박", 2);
+    if (ws.yeolCnt >= 7) pushMult("멍따", 2);
+
+    const total = ws.pts * m;
     return { ws, ls, mults, mult: m, total, money: total * unit };
   }
 
@@ -843,7 +853,7 @@
     // Prefer single pi first
     for (let i = 0; i < count; i++) {
       let idx = fromSide.cap.findIndex(c => c.type === "pi");
-      if (idx === -1) idx = fromSide.cap.findIndex(c => c.type === "ssangpi" || c.asPi);
+      if (idx === -1) idx = fromSide.cap.findIndex(c => c.type === "ssangpi");
       if (idx === -1) break;
       const [c] = fromSide.cap.splice(idx, 1);
       toSide.cap.push(c);
@@ -873,7 +883,7 @@
     // Check Shake / Bomb (3 same month in hand)
     const sameHand = side.hand.filter(c => c.m === card.m);
     const sameFloor = G.floor.filter(c => c.m === card.m);
-    if (who === "pl" && sameHand.length === 3 && forceShakeChoice === null && side.shake < 2) {
+    if (who === "pl" && sameHand.length === 3 && forceShakeChoice === null) {
       openShakeModal(card, sameFloor.length >= 1);
       return;
     }
@@ -887,16 +897,16 @@
       G.floor = G.floor.filter(c => c.m !== card.m);
       side.cap.push(...handCards, ...sameFloor);
       const stolen = stealPi(opp, side, 1);
-      sfx.bonus();
+      sfx.special();
       showBanner("💣 폭탄!!", stolen ? "피 1장 뺏음 · ×2배!" : "×2배!");
       await sleep(550);
-      await drawAndResolve(who, card.m, true, null);
+      await drawAndResolve(who, card.m, true, null, null, 0);
       return;
     }
 
     if (forceShakeChoice === "shake") {
       side.shake++;
-      sfx.bonus();
+      sfx.special();
       showBanner("🌀 흔들기!", "이번 판 ×2배!");
       await sleep(450);
     }
@@ -923,7 +933,7 @@
       G.floor = G.floor.filter(c => c.m !== card.m);
       side.cap.push(card, ...handMatches);
       const st = stealPi(opp, side, 1);
-      sfx.bonus();
+      sfx.special();
       showBanner("🔥 뻑 먹기!", st ? "피 1장 뺏음!" : "4장 획득!");
     }
 
@@ -931,10 +941,10 @@
     await sleep(320);
 
     // Draw top card from deck
-    await drawAndResolve(who, card.m, handMatches.length === 3, pickedFromHand, card);
+    await drawAndResolve(who, card.m, handMatches.length === 3, pickedFromHand, card, handMatches.length);
   }
 
-  async function drawAndResolve(who, handMonth, alreadySwept3, pickedFromHand, playedCard = null) {
+  async function drawAndResolve(who, handMonth, alreadySwept3, pickedFromHand, playedCard = null, handMatchCount = 0) {
     const side = G[who];
     const opp = G[who === "pl" ? "ai" : "pl"];
     const deckEl = document.getElementById("deckStack");
@@ -953,10 +963,11 @@
       side.cap.push(playedCard, drawn);
       const st = stealPi(opp, side, 1);
       events.push("쪽!" + (st ? " 피+1" : ""));
-      sfx.bonus();
+      sfx.special();
     }
-    // Case: 뻑 (설사) - hand matched 1 card, drawn is same month!
-    else if (pickedFromHand && drawn.m === handMonth) {
+    // Case: 뻑 (설사) - 바닥 1장과 맞춘 패에 뒤집은 패가 같은 월!
+    // (바닥 2장과 맞춘 뒤 같은 월이 나오면 뻑이 아니라 따닥이다)
+    else if (pickedFromHand && drawn.m === handMonth && handMatchCount === 1) {
       // Leave all 3 on floor (뻑)
       G.floor.push(playedCard, drawn);
       // pickedFromHand stays on floor
@@ -981,7 +992,7 @@
         if (drawn.m === handMonth && pickedFromHand) {
           const st = stealPi(opp, side, 1);
           events.push("따닥!" + (st ? " 피+1" : ""));
-          sfx.bonus();
+          sfx.special();
         } else {
           sfx.match();
         }
@@ -997,7 +1008,7 @@
         side.cap.push(drawn, ...dMatches);
         const st = stealPi(opp, side, 1);
         events.push("뻑 먹기!" + (st ? " 피+1" : ""));
-        sfx.bonus();
+        sfx.special();
       }
     }
 
@@ -1005,41 +1016,17 @@
     if (G.floor.length === 0 && G.deck.length > 0) {
       const st = stealPi(opp, side, 1);
       events.push("싹쓸이!" + (st ? " 피+1" : ""));
-      sfx.bonus();
+      sfx.special();
     }
 
     if (events.length) showBanner(events.join(" · "));
     render();
     await sleep(420);
 
-    // Check 9월 국진 choice for player
-    if (who === "pl" && !side.gukjinDecided && side.cap.some(c => c.tag === "gukjin")) {
-      const piNow = piCount(side.cap);
-      if (piNow >= 7) {
-        const asPi = await askGukjin();
-        const gc = side.cap.find(c => c.tag === "gukjin");
-        if (gc) gc.asPi = asPi;
-        side.gukjinDecided = true;
-        render();
-      }
-    } else if (who === "ai" && !side.gukjinDecided && side.cap.some(c => c.tag === "gukjin")) {
-      const piNow = piCount(side.cap);
-      if (piNow >= 8 && piNow <= 11) {
-        const gc = side.cap.find(c => c.tag === "gukjin");
-        if (gc) gc.asPi = true;
-        side.gukjinDecided = true;
-      }
-    }
-
-    // Check win (7점 이상 & 이전 고보다 점수 상승)
+    // Check win (7점 이상 & 이전 고보다 기본 점수가 올랐을 때)
     const sc = calcScore(side);
     const handEmpty = G.pl.hand.length === 0 && G.ai.hand.length === 0;
-    if (sc.pts >= 7 && sc.pts > side.lastGoScore) {
-      if (handEmpty) {
-        // 마지막 패로 7점 달성 → 자동 스톱!
-        endRound(who);
-        return;
-      }
+    if (!handEmpty && sc.pts >= 7 && sc.basePts > side.lastGoScore) {
       if (who === "pl") {
         openGoStopModal(sc);
         return;
@@ -1047,9 +1034,9 @@
         // AI Go/Stop decision
         const aiWantGo = G.deck.length >= 6 && calcScore(G.pl).pts <= 4 && side.go < 2;
         if (aiWantGo) {
-          side.go++; side.lastGoScore = sc.pts;
+          side.go++; side.lastGoScore = sc.basePts;
           sfx.go();
-          showBanner(`AI ${side.go}고!`, `현재 ${sc.pts}점`);
+          showBanner(`${opponentName} ${side.go}고!`, `현재 ${calcScore(side).pts}점`);
           await sleep(800);
           finishTurn(who);
         } else {
@@ -1065,7 +1052,14 @@
   function finishTurn(prevWho) {
     if (G.ended) return;
     if (G.pl.hand.length === 0 && G.ai.hand.length === 0) {
-      // 나가리 (무승부)
+      // 양쪽 패 소진: 7점을 넘긴 쪽이 있으면 그쪽 승리(둘 다면 점수 높은 쪽), 없으면 나가리
+      const plPts = calcScore(G.pl).pts;
+      const aiPts = calcScore(G.ai).pts;
+      if (plPts >= 7 || aiPts >= 7) {
+        const winner = (plPts >= 7 && (aiPts < 7 || plPts >= aiPts)) ? "pl" : "ai";
+        endRound(winner);
+        return;
+      }
       G.ended = true;
       nextRoundMult = Math.min(8, nextRoundMult * 2);
       openResultModal(null, null);
@@ -1076,7 +1070,7 @@
     // 폭탄으로 한쪽 손패가 먼저 비면 그 차례는 건너뛰고 남은 쪽이 이어서 진행 (빈 손패로 멈추는 것 방지)
     if (G.turn === "ai" && G.ai.hand.length === 0) G.turn = "pl";
     if (G.turn === "pl" && G.pl.hand.length === 0) G.turn = "ai";
-    setHint(G.turn === "pl" ? "내 차례! 낼 패를 눌러 주세요." : "오이피클 AI가 생각 중...");
+    setHint(G.turn === "pl" ? "내 차례! 낼 패를 눌러 주세요." : `${withJosa(opponentName, "이", "가")} 생각 중...`);
     render();
     if (G.turn === "ai") setTimeout(aiTurn, 720);
   }
@@ -1111,7 +1105,7 @@
   function cardValue(c) {
     if (c.type === "gwang") return 18;
     if (c.tag === "bird") return 13;
-    if (c.type === "ssangpi" || c.asPi) return 11;
+    if (c.type === "ssangpi") return 11;
     if (c.type === "yeol") return 8;
     if (c.type === "tti") return 7;
     return 3;
@@ -1127,12 +1121,14 @@
     nextRoundMult = 1;
     if (winnerKey === "pl") {
       chips += res.money;
+      res.charged = res.money;
       wins++;
       if (res.money > bestWin) bestWin = res.money;
       S.set("matgo_chips", chips); S.set("matgo_wins", wins); S.set("matgo_best", bestWin);
       sfx.win();
     } else {
-      chips = Math.max(0, chips - res.money);
+      res.charged = Math.min(chips, res.money); // 가진 점수 밑으로는 빠지지 않게(음수 방지)
+      chips -= res.charged;
       losses++;
       S.set("matgo_chips", chips); S.set("matgo_losses", losses);
       sfx.bad();
@@ -1159,7 +1155,7 @@
   }
   function typeLabel(c) {
     if (c.type === "gwang") return c.tag === "bigwang" ? "비광" : "광";
-    if (c.type === "ssangpi" || c.asPi) return "쌍피";
+    if (c.type === "ssangpi") return "쌍피";
     if (c.type === "yeol") return c.tag === "bird" ? "새(열끗)" : "열끗";
     if (c.type === "tti") return c.tag === "hong" ? "홍단" : c.tag === "chung" ? "청단" : c.tag === "cho" ? "초단" : "띠";
     return "피";
@@ -1182,22 +1178,19 @@
     openModal("shakeModal");
   }
 
-  function askGukjin() {
-    return new Promise(resolve => {
-      document.getElementById("btnGukjinYeol").onclick = () => { closeModal("gukjinModal"); resolve(false); };
-      document.getElementById("btnGukjinPi").onclick = () => { closeModal("gukjinModal"); resolve(true); };
-      openModal("gukjinModal");
-    });
-  }
-
   function openGoStopModal(sc) {
-    document.getElementById("goStopSub").textContent = `현재 ${sc.pts}점 (지금 ${G.pl.go}고 상태)`;
+    const nextGo = G.pl.go + 1;
+    const nextMult = nextGo >= 3 ? ` · ×${Math.pow(2, nextGo - 2)}배` : "";
+    document.getElementById("goStopSub").textContent = G.pl.go > 0
+      ? `현재 ${sc.pts}점 (${G.pl.go}고 +${G.pl.go}점 포함)`
+      : `현재 ${sc.pts}점`;
     const d = document.getElementById("goStopDetail");
     d.innerHTML = sc.details.map(([k,v]) => `<div class="detail-row"><span>${k}</span><span>+${v}점</span></div>`).join("") +
+                  `<div class="detail-row" style="color:#ffd86b"><span>고를 부르면</span><span>${nextGo}고 +${nextGo}점${nextMult}</span></div>` +
                   `<div class="detail-row total"><span>합계</span><span>${sc.pts}점</span></div>`;
     document.getElementById("btnGo").onclick = () => {
       closeModal("goStopModal");
-      G.pl.go++; G.pl.lastGoScore = sc.pts;
+      G.pl.go++; G.pl.lastGoScore = sc.basePts;
       sfx.go();
       showBanner(`${G.pl.go}고!!`, "승부 계속!");
       finishTurn("pl");
@@ -1217,15 +1210,20 @@
       t.textContent = "🤝 나가리! (무승부)";
       sub.textContent = `다음 판은 자동으로 ×${nextRoundMult}배 판으로 이어져요!`;
       d.innerHTML = `<div class="detail-row"><span>내 점수</span><span>${calcScore(G.pl).pts}점</span></div>
-                     <div class="detail-row"><span>AI 점수</span><span>${calcScore(G.ai).pts}점</span></div>`;
+                     <div class="detail-row"><span>${opponentName} 점수</span><span>${calcScore(G.ai).pts}점</span></div>`;
     } else {
       const won = winnerKey === "pl";
-      t.textContent = won ? "🎊 승리!!" : "😅 오이피클 AI 승";
+      t.textContent = won ? "🎊 승리!!" : `😅 ${opponentName} 승리`;
       sub.textContent = won ? "가상 점수 획득!" : "다음 판에 바로 복수전 가자!";
       const rows = res.ws.details.map(([k,v]) => `<div class="detail-row"><span>${k}</span><span>+${v}점</span></div>`).join("");
       const mrows = res.mults.map(([k]) => `<div class="detail-row" style="color:#ffd86b"><span>배수</span><span>${k}</span></div>`).join("");
-      d.innerHTML = rows + mrows +
-        `<div class="detail-row total"><span>${won?"획득":"차감"}</span><span>${won?"+":"-"}${res.money.toLocaleString()}점 (${res.total}점 × ${unit})</span></div>`;
+      const change = res.charged === undefined ? res.money : res.charged;
+      const sub2 = res.mult > 1
+        ? `<div class="detail-row"><span>배수 합계</span><span>${res.ws.pts}점 × ${res.mult} = ${res.total}점</span></div>`
+        : "";
+      const clampNote = (!won && change < res.money) ? " · 보유 점수 한도" : "";
+      d.innerHTML = rows + mrows + sub2 +
+        `<div class="detail-row total"><span>${won?"획득":"차감"}</span><span>${won?"+":"-"}${change.toLocaleString()}점 (${res.total}점 × ${unit}${clampNote})</span></div>`;
     }
     openModal("resultModal");
   }
@@ -1237,9 +1235,9 @@
   // ===== Render =====
   function renderCap(el, side) {
     const g = side.cap.filter(c => c.type === "gwang");
-    const y = side.cap.filter(c => c.type === "yeol" && !c.asPi);
+    const y = side.cap.filter(c => c.type === "yeol");
     const t = side.cap.filter(c => c.type === "tti");
-    const p = side.cap.filter(c => c.type === "pi" || c.type === "ssangpi" || c.asPi);
+    const p = side.cap.filter(c => c.type === "pi" || c.type === "ssangpi");
     const pn = piCount(side.cap);
     const grp = (lbl, list, cnt) => `
       <div class="cap-group">
@@ -1253,6 +1251,7 @@
     if (!G) return;
     document.getElementById("chipsPill").textContent = `${chips.toLocaleString()}점`;
     document.getElementById("btnSound").textContent = muted ? "🔇" : "🔊";
+    document.getElementById("aiName").textContent = opponentName;
 
     const ps = calcScore(G.pl);
     const as = calcScore(G.ai);
@@ -1365,6 +1364,32 @@
   document.getElementById("btnResetChips").onclick = () => {
     chips = 100000; S.set("matgo_chips", chips); render();
     document.getElementById("stWins").textContent = wins;
+  };
+
+  // ===== 자동 테스트용 훅 (Node 테스트에서만 사용, 게임 동작에는 영향 없음) =====
+  window.__matgoTest = {
+    OPPONENT_NAMES,
+    withJosa,
+    buildDeck,
+    piCount,
+    calcScore,
+    calcFinal,
+    newSide,
+    startRound,
+    finishTurn,
+    endRound,
+    playCard,
+    render,
+    getG: () => G,
+    setG: (g) => { G = g; },
+    getOpponentName: () => opponentName,
+    getNextRoundMult: () => nextRoundMult,
+    setNextRoundMult: (v) => { nextRoundMult = v; },
+    setLastWinner: (v) => { lastWinner = v; },
+    setUnit: (v) => { unit = v; },
+    getUnit: () => unit,
+    getChips: () => chips,
+    setChips: (v) => { chips = v; },
   };
 
   startRound();
