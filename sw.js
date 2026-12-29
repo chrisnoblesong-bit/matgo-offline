@@ -4,8 +4,9 @@
  * activate: 구버전 캐시 정리
  * rev 2026-12-29 (v4): 모션 1.5배속 + 폭탄·흔들기·특수 이벤트 대형 이펙트 반영 (캐시 이름 v4로 올림)
  * rev 2026-12-29 (v4-3): 흔들기 부채꼴을 배너 위쪽으로 더 올림(테이블 상단 25%) + 크기 100px — 재설치로 최신 index.html 다시 precache
+ * rev 2026-12-29 (v5): 3인 고스톱 모드 + AI 4단계 난이도(하수·중수·고수·초고수) & 100점마다 해금 시스템 — 캐시 이름 v5로 올림
  */
-const CACHE_NAME = 'matgo-offline-v4';
+const CACHE_NAME = 'matgo-offline-v5';
 const PRECACHE = [
   '/',
   '/index.html',

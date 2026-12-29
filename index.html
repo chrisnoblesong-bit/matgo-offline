@@ -397,6 +397,119 @@
   .seg button.on { background: var(--gold); color: #241604; }
   .rule-text { font-size: 12px; line-height: 1.55; color: rgba(255,248,235,0.86); text-align: left; max-height: 220px; overflow-y: auto; }
 
+  /* ===== 모드 선택(맞고 2인 / 고스톱 3인) + AI 난이도 컨트롤 바 ===== */
+  .control-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 5px 10px 6px; flex-shrink: 0;
+    background: rgba(10, 6, 4, 0.30);
+    border-bottom: 1px solid rgba(240, 207, 123, 0.16);
+  }
+  .mode-seg {
+    display: inline-flex; align-items: center; gap: 2px;
+    background: rgba(0, 0, 0, 0.40);
+    border: 1px solid rgba(240, 207, 123, 0.30);
+    border-radius: 10px; padding: 2px; min-width: 0;
+  }
+  .mode-seg button {
+    border: none; background: transparent; color: rgba(255, 248, 235, 0.72);
+    font-size: 12px; font-weight: 800; padding: 5px 11px; border-radius: 8px;
+    cursor: pointer; white-space: nowrap; letter-spacing: -0.2px;
+  }
+  .mode-seg button.on {
+    background: linear-gradient(180deg, #f6d885, #d4a63a); color: #241604;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  }
+  .mode-seg button:active { transform: scale(0.96); }
+  .diff-btn {
+    position: relative; overflow: hidden;
+    display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center;
+    gap: 0; padding: 4px 11px 6px; min-height: 34px;
+    border: 1px solid rgba(240, 207, 123, 0.42); background: rgba(20, 14, 10, 0.62);
+    color: var(--gold); border-radius: 10px; cursor: pointer; flex-shrink: 0;
+    line-height: 1.15; text-align: left;
+  }
+  .diff-btn:active { transform: scale(0.96); }
+  .diff-btn-main { font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .diff-btn-main .caret { font-size: 9px; opacity: 0.7; margin-left: 3px; }
+  .diff-btn-sub { font-size: 9.5px; font-weight: 700; color: rgba(255, 248, 235, 0.72); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .diff-btn-fill {
+    position: absolute; left: 0; bottom: 0; height: 3px; width: 0%;
+    background: linear-gradient(90deg, #d4a63a, #ffe27a);
+    transition: width 0.45s ease;
+  }
+
+  /* ===== 3인 고스톱: AI 2명 나란히 배치 ===== */
+  .ai-row { display: flex; gap: 6px; align-items: stretch; flex-shrink: 0; min-width: 0; }
+  .ai-row .zone { flex: 1 1 0; min-width: 0; overflow: hidden; }
+  body.mode-gostop .ai-row .zone { padding: 5px 6px; gap: 3px; }
+  body.mode-gostop .ai-row .zone-head { font-size: 11px; gap: 4px; min-width: 0; }
+  body.mode-gostop .ai-row .who { min-width: 0; gap: 4px; flex: 1 1 auto; overflow: hidden; }
+  body.mode-gostop .ai-row .ai-name {
+    flex: 0 1 auto; min-width: 2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  body.mode-gostop .ai-row .badge { flex-shrink: 0; }
+  body.mode-gostop .ai-row .score-box { flex-shrink: 0; }
+  body.mode-gostop .ai-row .score-num { font-size: 13px; }
+  body.mode-gostop .ai-row .badge { font-size: 9px; padding: 1px 4px; }
+  body.mode-gostop .ai-row .ai-hand { gap: 1px; min-height: 18px; padding: 0; }
+  body.mode-gostop .ai-row .card-back-sm { width: 12px; height: 18px; border-radius: 2px; }
+  body.mode-gostop .ai-row .cap-strip { gap: 4px; }
+  body.mode-gostop .ai-row .cap-group { padding: 1px 4px; gap: 2px; }
+  body.mode-gostop .ai-row .cap-label { font-size: 9px; }
+  body.mode-gostop .ai-row .cap-cards .card-mini { margin-left: -10px; }
+  body.mode-gostop .ai-row .cap-cards .card-mini:first-child { margin-left: 0; }
+  body.mode-gostop .ai-row .card-mini { width: 18px; height: 29px; }
+  body.mode-gostop .table { gap: 5px; }
+  body.mode-gostop .floor-wrap { padding: 6px; }
+  body.mode-gostop .floor-slot { min-height: 62px; }
+  body.mode-gostop .hand-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  @media (max-width: 390px) {
+    body.mode-gostop .hand-grid { gap: 2px; }
+  }
+  @media (max-width: 350px) {
+    body.mode-gostop .hand-grid .hwatu { width: 40px; height: 66px; }
+  }
+  body.mode-gostop .hint-bar { font-size: 10.5px; }
+
+  /* ===== AI 난이도 선택 모달 ===== */
+  .diff-total { margin: 0 0 10px !important; font-size: 12.5px !important; }
+  .diff-total b { color: var(--gold); font-size: 15px; }
+  .diff-list { display: flex; flex-direction: column; gap: 7px; margin: 4px 0 6px; }
+  .diff-row {
+    position: relative; display: flex; align-items: center; gap: 9px; text-align: left;
+    width: 100%; padding: 9px 10px; border-radius: 12px; cursor: pointer;
+    border: 1.5px solid rgba(240, 207, 123, 0.28); background: rgba(0, 0, 0, 0.28);
+    color: var(--cream); font-family: inherit; overflow: hidden;
+  }
+  .diff-row.selected { border-color: #ffe27a; background: rgba(240, 207, 123, 0.14); box-shadow: 0 0 0 1px rgba(255, 226, 122, 0.4), 0 0 14px rgba(240, 207, 123, 0.18); }
+  .diff-row.locked { opacity: 0.88; }
+  .diff-row.locked .diff-emoji { filter: grayscale(0.7) brightness(0.8); }
+  .diff-row:active { transform: scale(0.985); }
+  .diff-emoji { font-size: 22px; width: 28px; text-align: center; flex-shrink: 0; }
+  .diff-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .diff-name { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 5px; }
+  .diff-name .diff-tag { font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 999px; background: rgba(255,255,255,0.14); color: rgba(255,248,235,0.85); }
+  .diff-name .diff-tag.sel { background: var(--gold); color: #241604; }
+  .diff-desc { font-size: 10.5px; color: rgba(255, 248, 235, 0.72); line-height: 1.3; }
+  .diff-need { font-size: 10px; font-weight: 700; color: rgba(255, 248, 235, 0.66); font-variant-numeric: tabular-nums; }
+  .diff-row.locked .diff-need { color: #f6b26b; }
+  .diff-bar { height: 5px; border-radius: 999px; background: rgba(0,0,0,0.45); overflow: hidden; margin-top: 2px; }
+  .diff-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #d4a63a, #ffe27a); }
+  .diff-state { flex-shrink: 0; font-size: 10.5px; font-weight: 800; color: var(--gold); text-align: right; }
+  .diff-row.locked .diff-state { color: rgba(255,248,235,0.55); }
+  .diff-msg {
+    min-height: 18px; text-align: center; font-size: 12px; font-weight: 700; color: #ffd86b;
+    padding: 4px 2px; line-height: 1.35;
+  }
+  .diff-msg.warn { color: #ffb347; animation: diffShake 0.3s ease; }
+  @keyframes diffShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+  .unlock-modal { max-width: 340px; text-align: center; border-color: #ffe27a;
+    box-shadow: 0 0 0 2px rgba(255, 226, 122, 0.35), 0 0 44px rgba(255, 196, 84, 0.5), 0 16px 40px rgba(0,0,0,0.65); }
+  .unlock-modal h2 { font-size: 27px; margin-bottom: 6px; text-shadow: 0 0 14px rgba(255, 210, 90, 0.6); }
+  .unlock-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .unlock-btns .btn { flex: none; width: 100%; }
+  #unlockModal.modal-bg { z-index: 130; }
+
   /* ===== Card Motion FX: 패 날아가는 오버레이 ===== */
   #fxLayer {
     position: fixed; inset: 0; pointer-events: none; z-index: 70;
@@ -554,23 +667,54 @@
   </div>
 </div>
 
+<!-- 모드 전환(맞고 2인 / 고스톱 3인) + AI 난이도 버튼 -->
+<div class="control-bar">
+  <div class="mode-seg" id="modeSeg" role="tablist" aria-label="게임 모드">
+    <button type="button" data-mode="matchgo" class="on">맞고 (2인)</button>
+    <button type="button" data-mode="gostop">고스톱 (3인)</button>
+  </div>
+  <button type="button" class="diff-btn" id="btnDiff" aria-label="AI 난이도">
+    <span class="diff-btn-main" id="diffBtnMain">🍼 하수 <span class="caret">▾</span></span>
+    <span class="diff-btn-sub" id="diffBtnSub">중수 해금까지 0 / 100점</span>
+    <span class="diff-btn-fill" id="diffBtnFill"></span>
+  </button>
+</div>
+
 <div class="table">
-  <!-- AI zone -->
-  <div class="zone" id="aiZone">
-    <div class="zone-head">
-      <div class="who">
-        <span class="turn-dot"></span>
-        <span id="aiName">상대</span>
-        <span class="badge" id="aiSun" style="display:none">선</span>
-        <span class="badge go" id="aiGoBadge" style="display:none"></span>
-        <span class="badge shake" id="aiShakeBadge" style="display:none"></span>
+  <!-- AI zones (맞고: 1명 / 고스톱: 2명 나란히) -->
+  <div class="ai-row" id="aiRow">
+    <div class="zone" id="aiZone">
+      <div class="zone-head">
+        <div class="who">
+          <span class="turn-dot"></span>
+          <span id="aiName" class="ai-name">상대</span>
+          <span class="badge" id="aiSun" style="display:none">선</span>
+          <span class="badge go" id="aiGoBadge" style="display:none"></span>
+          <span class="badge shake" id="aiShakeBadge" style="display:none"></span>
+        </div>
+        <div class="score-box">
+          <span class="score-num" id="aiScore">0점</span>
+        </div>
       </div>
-      <div class="score-box">
-        <span class="score-num" id="aiScore">0점</span>
-      </div>
+      <div class="ai-hand" id="aiHand"></div>
+      <div class="cap-strip" id="aiCap"></div>
     </div>
-    <div class="ai-hand" id="aiHand"></div>
-    <div class="cap-strip" id="aiCap"></div>
+    <div class="zone" id="ai2Zone" style="display:none">
+      <div class="zone-head">
+        <div class="who">
+          <span class="turn-dot"></span>
+          <span id="ai2Name" class="ai-name">상대 2</span>
+          <span class="badge" id="ai2Sun" style="display:none">선</span>
+          <span class="badge go" id="ai2GoBadge" style="display:none"></span>
+          <span class="badge shake" id="ai2ShakeBadge" style="display:none"></span>
+        </div>
+        <div class="score-box">
+          <span class="score-num" id="ai2Score">0점</span>
+        </div>
+      </div>
+      <div class="ai-hand" id="ai2Hand"></div>
+      <div class="cap-strip" id="ai2Cap"></div>
+    </div>
   </div>
 
   <!-- Floor -->
@@ -674,13 +818,16 @@
     </div>
     <div class="rule-text" style="margin-top:10px">
       <b>적용 규칙 요약</b><br>
-      • 48장 화투 · 각 10장 / 바닥 8장 / 더미 20장<br>
-      • <b>7점 이상</b>이면 고/스톱 (1고 +1점, 2고 +2점, 3고 +3점·×2배, 4고 ×4배…)<br>
+      • <b>맞고 (2인)</b>: 48장 화투 · 각 10장 / 바닥 8장 / 더미 20장 · <b>7점 이상</b>이면 고/스톱<br>
+      • <b>고스톱 (3인)</b>: 나 + AI 2명 · 각 7장 / 바닥 6장 / 더미 21장 · <b>3점 이상</b>이면 고/스톱<br>
+      • 고/스톱: 1고 +1점, 2고 +2점, 3고 +3점·×2배, 4고 ×4배…<br>
       • 광(3광 3점/비광 포함 2점, 4광 4점, 5광 15점) · 고도리(2·4·8월 새 3장) 5점 · 홍단/청단/초단 각 3점<br>
       • 열끗 5장+ (1점+), 띠 5장+ (1점+), 피 10장+ (1점+, 쌍피=2장)<br>
       • <b>쪽·따닥·싹쓸이</b>(피 1장 뺏기), <b>뻑</b>(3장 쌓기), <b>흔들기·폭탄</b>(×2배, 여러 번 겹치면 제곱), <b>피박·광박·멍따</b>(×2배)<br>
       • 피박: 승자 피 10장+ &amp; 패자 피 1~7장 · 광박: 승자 3광+ &amp; 패자 광 0장 · 멍따: 열끗 7장+<br>
+      • 고스톱 3인: 피 뺏기는 상대 2명 모두에게서 · 피박/광박은 패자별 개별 판정 · 패자 2명이 각자 지불<br>
       • 점수 = (기본 점수 + 고 가산점) × 배수 · 9월 국진은 일반 열끗 · 나가리 시 다음 판 ×2배(최대 ×8)<br>
+      • <b>AI 난이도</b>: 하수(기본) → 중수(누적 100점) → 고수(200점) → 초고수(300점). 승리로 얻은 최종 점수가 누적됨(패해도 줄지 않음)<br>
       • 오프라인에서도 완전 동작 (네트워크 불필요)
     </div>
     <div style="font-size:10px;line-height:1.45;text-align:center;opacity:0.62;margin-top:8px">
@@ -689,6 +836,28 @@
     <div class="btn-row">
       <button class="btn btn-stop" id="btnCloseStats">닫기</button>
     </div>
+  </div>
+</div>
+
+<!-- AI 난이도 선택 모달 -->
+<div class="modal-bg" id="diffModal">
+  <div class="modal">
+    <h2>🎯 AI 난이도</h2>
+    <p class="diff-total">누적 점수 <b id="diffTotalPts">0점</b> · 승리할 때 얻은 최종 점수가 쌓여요!</p>
+    <div class="diff-list" id="diffList"></div>
+    <div class="diff-msg" id="diffMsg"></div>
+    <div class="btn-row">
+      <button class="btn btn-sub" id="btnCloseDiff">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 난이도 해금 축하 모달 -->
+<div class="modal-bg" id="unlockModal">
+  <div class="modal unlock-modal">
+    <h2 id="unlockTitle">🎉 해금!</h2>
+    <p id="unlockDesc"></p>
+    <div class="unlock-btns" id="unlockBtns"></div>
   </div>
 </div>
 
@@ -710,6 +879,7 @@
   // ===== Persistent State (separate keys per item) =====
   const S = {
     getNum(k, def) { try { const v = localStorage.getItem(k); return v === null ? def : Number(v) || 0; } catch { return def; } },
+    getStr(k, def) { try { const v = localStorage.getItem(k); return v === null ? def : String(v); } catch { return def; } },
     set(k, v) { try { localStorage.setItem(k, String(v)); } catch {} },
   };
   let chips = S.getNum("matgo_chips", 100000);
@@ -718,6 +888,24 @@
   let bestWin = S.getNum("matgo_best", 0);
   let unit = S.getNum("matgo_unit", 500);
   let muted = S.getNum("matgo_mute", 0) === 1;
+
+  // ===== 모드(맞고 2인 / 고스톱 3인) & AI 난이도·해금 시스템 =====
+  // 누적 점수(matgo_rank_pts)는 플레이어가 판에서 이겼을 때 얻은 최종 점수(고스톱은 패자 2명에게서 얻은 점수 합)를 합산한다.
+  // 패배·나가리에는 줄지 않는다 (달성형 진행도 — 한 번 해금된 난이도는 계속 열려 있다).
+  const DIFFS = [
+    { key: "easy",   name: "하수",   emoji: "🍼", need: 0,   desc: "기본 해금 · 가끔 엉뚱한 패를 내고 흔들기·고를 거의 안 불러요" },
+    { key: "normal", name: "중수",   emoji: "🎯", need: 100, desc: "광·열·띠·피를 기본 우선순위로 노려요" },
+    { key: "hard",   name: "고수",   emoji: "🔥", need: 200, desc: "고도리·단·쌍피 조합을 노리고, 유리하면 흔들기·폭탄·고를 적극 사용" },
+    { key: "master", name: "초고수", emoji: "👑", need: 300, desc: "나간 패를 세어 안전한 패를 버리고 위험 패를 방어, 고/스톱도 최적으로 판단" },
+  ];
+  const DIFF_BY_KEY = {};
+  DIFFS.forEach(d => { DIFF_BY_KEY[d.key] = d; });
+  let rankPts = Math.max(0, S.getNum("matgo_rank_pts", 0));
+  let aiDiff = S.getStr("matgo_ai_diff", "easy");
+  if (!DIFF_BY_KEY[aiDiff] || rankPts < DIFF_BY_KEY[aiDiff].need) aiDiff = "easy";
+  let mode = S.getStr("matgo_mode", "matchgo") === "gostop" ? "gostop" : "matchgo";
+  function isUnlocked(key) { const d = DIFF_BY_KEY[key]; return !!d && rankPts >= d.need; }
+  function nextLockedDiff() { return DIFFS.find(d => rankPts < d.need) || null; }
 
   // ===== Sound FX (safe AudioContext check) =====
   let actx = null;
@@ -858,19 +1046,32 @@
     "판돈 수호자", "피박 요정", "고도리 명인", "흔들기 대마왕", "자정의 화투꾼",
   ];
   let opponentName = "";
-  function pickOpponentName() {
-    let name = OPPONENT_NAMES[Math.floor(Math.random() * OPPONENT_NAMES.length)];
-    if (name === opponentName) {
-      // 직전 판과 같은 이름은 건너뛰고 바로 다음 이름을 쓴다
-      const i = OPPONENT_NAMES.indexOf(name);
-      name = OPPONENT_NAMES[(i + 1) % OPPONENT_NAMES.length];
+  let opponentName2 = "";
+  function pickOpponentName(avoid = opponentName) {
+    const list = OPPONENT_NAMES;
+    const blocked = (n) => Array.isArray(avoid) ? avoid.includes(n) : n === avoid;
+    const start = Math.floor(Math.random() * list.length);
+    for (let k = 0; k < list.length; k++) {
+      const name = list[(start + k) % list.length];
+      if (!blocked(name)) return name; // 직전/상대 AI와 같은 이름은 건너뛴다 (풀 20종이라 항상 찾는다)
     }
-    return name;
+    return list[start];
   }
   function withJosa(name, afterBatchim, afterVowel) {
     const code = name.charCodeAt(name.length - 1);
     const hasBatchim = code >= 0xAC00 && code <= 0xD7A3 && (code - 0xAC00) % 28 !== 0;
     return name + (hasBatchim ? afterBatchim : afterVowel);
+  }
+
+  // ===== 모드·좌석 헬퍼 (맞고 2인: pl/ai · 고스톱 3인: pl/ai/ai2) =====
+  function isGostop(g = G) { return !!g && g.mode === "gostop"; }
+  function playerKeys(g = G) { return isGostop(g) ? ["pl", "ai", "ai2"] : ["pl", "ai"]; }
+  function opponentsOf(who, g = G) { return playerKeys(g).filter(k => k !== who); }
+  function winThreshold(g = G) { return isGostop(g) ? 3 : 7; }
+  function nameOf(key, g = G) {
+    if (key === "pl") return "나";
+    if (key === "ai2") return opponentName2 || "상대 2";
+    return opponentName || "상대";
   }
 
   function shuffle(arr) {
@@ -888,32 +1089,48 @@
 
   function startRound() {
     try { FX.clear(); } catch {}
-    opponentName = pickOpponentName();
+    const gs = mode === "gostop";
+    if (gs) {
+      // 고스톱 3인: 서로 다른 랜덤 닉네임 2명 (직전 판과도 다르게)
+      opponentName = pickOpponentName([opponentName, opponentName2]);
+      opponentName2 = pickOpponentName([opponentName, opponentName2]);
+    } else {
+      opponentName = pickOpponentName([opponentName]);
+    }
     const deck = shuffle(buildDeck());
-    // Deal 10 each, 8 floor; avoid 4 of same month on floor
-    let floor = deck.splice(0, 8);
+    // 맞고: 각 10장, 바닥 8장 / 고스톱: 각 7장, 바닥 6장 (7×3 + 6 + 21 = 48)
+    const nHand = gs ? 7 : 10;
+    const nFloor = gs ? 6 : 8;
+    // Deal nHand each, nFloor floor; avoid 4 of same month on floor
+    let floor = deck.splice(0, nFloor);
     let tries = 0;
     while (tries < 20 && Object.values(countByMonth(floor)).some(n => n === 4)) {
       const d2 = shuffle(buildDeck());
       deck.length = 0; deck.push(...d2);
-      floor = deck.splice(0, 8);
+      floor = deck.splice(0, nFloor);
       tries++;
     }
+    let starter = lastWinner;
+    const validStarters = gs ? ["pl", "ai", "ai2"] : ["pl", "ai"];
+    if (!validStarters.includes(starter)) starter = "pl";
     G = {
+      mode: gs ? "gostop" : "matchgo",
       deck,
       floor,
       pl: newSide(),
       ai: newSide(),
-      turn: lastWinner,
+      turn: starter,
       multBase: nextRoundMult,
       ended: false,
     };
-    G.pl.hand = deck.splice(0, 10).sort((a,b) => a.m - b.m || a.id - b.id);
-    G.ai.hand = deck.splice(0, 10).sort((a,b) => a.m - b.m || a.id - b.id);
+    if (gs) G.ai2 = newSide();
+    G.pl.hand = deck.splice(0, nHand).sort((a,b) => a.m - b.m || a.id - b.id);
+    G.ai.hand = deck.splice(0, nHand).sort((a,b) => a.m - b.m || a.id - b.id);
+    if (gs) G.ai2.hand = deck.splice(0, nHand).sort((a,b) => a.m - b.m || a.id - b.id);
     busy = false;
-    setHint(G.turn === "pl" ? "내 차례! 낼 패를 눌러 주세요." : `${withJosa(opponentName, "이", "가")} 패를 고르는 중...`);
+    setHint(G.turn === "pl" ? "내 차례! 낼 패를 눌러 주세요." : `${withJosa(nameOf(G.turn), "이", "가")} 패를 고르는 중...`);
     render();
-    if (G.turn === "ai") setTimeout(aiTurn, 750);
+    if (G.turn !== "pl") setTimeout(() => aiTurn(G.turn), 750);
   }
 
   function countByMonth(cards) {
@@ -982,6 +1199,7 @@
   // 최종 점수 = (기본 점수 + 고 가산점) × 배수
   // 배수: 나가리 ×N · 3고부터 ×2·×4·×8… · 흔들기/폭탄 ×2^(횟수) · 피박·광박·멍따 각 ×2 (이긴 쪽 기준)
   function calcFinal(winnerKey) {
+    if (isGostop()) return calcFinalGostop(winnerKey);
     const winSide = G[winnerKey];
     const loseKey = winnerKey === "pl" ? "ai" : "pl";
     const loseSide = G[loseKey];
@@ -1006,22 +1224,57 @@
     return { ws, ls, mults, mult: m, total, money: total * unit };
   }
 
-  function stealPi(fromSide, toSide, count = 1) {
-    let stolen = 0;
-    stealPi.last = null; // 모션용: 이번 호출에서 마지막으로 뺏어온 피 카드
-    if (!stealPi.history) stealPi.history = [];
-    // Prefer single pi first
-    for (let i = 0; i < count; i++) {
-      let idx = fromSide.cap.findIndex(c => c.type === "pi");
-      if (idx === -1) idx = fromSide.cap.findIndex(c => c.type === "ssangpi");
-      if (idx === -1) break;
-      const [c] = fromSide.cap.splice(idx, 1);
-      toSide.cap.push(c);
-      stolen++;
-      stealPi.last = c;
-      stealPi.history.push(c);
+  // 고스톱 3인 정산: 공통 배수(나가리·3고+·흔들기/폭탄·멍따)는 승자 기준으로 모두에게,
+  // 피박·광박은 패자별로 개별 판정해 그 패자만 ×2. 패자 2명이 각자 자신의 배수만큼 승자에게 지불한다.
+  function calcFinalGostop(winnerKey) {
+    const winSide = G[winnerKey];
+    const ws = calcScore(winSide);
+    const common = [];
+    let cm = 1;
+    const pushCommon = (label, factor) => { cm *= factor; common.push([`${label} ×${factor}`, factor]); };
+    if (G.multBase > 1) pushCommon("나가리", G.multBase);
+    if (winSide.go >= 3) pushCommon(`${winSide.go}고`, Math.pow(2, winSide.go - 2));
+    const sb = winSide.shake + winSide.bomb;
+    if (sb > 0) pushCommon("흔들기·폭탄", Math.pow(2, sb));
+    if (ws.yeolCnt >= 7) pushCommon("멍따", 2);
+
+    const losers = [];
+    let total = 0;
+    for (const k of playerKeys()) {
+      if (k === winnerKey) continue;
+      const ls = calcScore(G[k]);
+      const lm = [];
+      let mult = cm;
+      if (ws.piCnt >= 10 && ls.piCnt >= 1 && ls.piCnt <= 7) { mult *= 2; lm.push(["피박 ×2", 2]); }
+      if (ws.gwangCnt >= 3 && ls.gwangCnt === 0) { mult *= 2; lm.push(["광박 ×2", 2]); }
+      const pts = ws.pts * mult;
+      total += pts;
+      losers.push({ key: k, name: k === "pl" ? "나" : nameOf(k), score: ls.pts, mults: lm, mult, total: pts });
     }
-    return stolen;
+    const money = total * unit;
+    const res = { ws, losers, mults: common, mult: cm, total, money, gostop: true };
+    const plLose = losers.find(x => x.key === "pl");
+    if (plLose) res.player = plLose;
+    return res;
+  }
+
+  // 피 뺏기: who가 상대들(맞고 1명, 고스톱 2명) 각각의 cap에서 count장씩 뺏어 온다 (피가 있는 상대에게서만, 일반 피 우선).
+  // 반환: [{ card, fromKey }] — 모션(FX)에서 어느 상대의 피 영역에서 날아오는지 출처를 함께 기록한다.
+  function stealPiFromOpponents(who, count = 1) {
+    const taker = G[who];
+    const entries = [];
+    for (const ok of opponentsOf(who)) {
+      const from = G[ok];
+      for (let i = 0; i < count; i++) {
+        let idx = from.cap.findIndex(c => c.type === "pi");
+        if (idx === -1) idx = from.cap.findIndex(c => c.type === "ssangpi");
+        if (idx === -1) break;
+        const [c] = from.cap.splice(idx, 1);
+        taker.cap.push(c);
+        entries.push({ card: c, fromKey: ok });
+      }
+    }
+    return entries;
   }
 
   // tier: "big"(폭탄·흔들기) | "mid"(쪽·따닥·싹쓸이·뻑 먹기) | 생략(일반)
@@ -1307,7 +1560,7 @@
         const w = Math.max(64, Math.min(100, vw * 0.19)), h = w * 78 / 48;
         const jobs = [];
         list.forEach((c, i) => {
-          const from = pre ? (isAi ? pre.aiHand : pre.hand[c.id]) : null;
+          const from = pre ? (isAi ? aiHandRect(pre, who) : pre.hand[c.id]) : null;
           if (!from) return;
           const el = makeCard(c, from, { back: isAi, cls: "fly-fan" });
           if (isAi) animFlip(el, { duration: 165 }).catch(() => {});
@@ -1345,11 +1598,17 @@
     }
 
     // 렌더 전 좌표 스냅샷 (render()가 DOM을 새로 그리기 전에 호출)
+    function aiHandRect(pre, who) {
+      if (!pre) return null;
+      if (who === "ai2") return pre.ai2Hand || null;
+      if (who === "ai") return pre.aiHand || null;
+      return null;
+    }
     function snap() {
       try {
         const s = {
-          floorCards: {}, floorSlots: {}, hand: {}, capPi: { pl: null, ai: null }, cap: { pl: null, ai: null },
-          deck: rectOf(document.getElementById("deckStack")), aiHand: null, ghost: null,
+          floorCards: {}, floorSlots: {}, hand: {}, capPi: { pl: null, ai: null, ai2: null }, cap: { pl: null, ai: null, ai2: null },
+          deck: rectOf(document.getElementById("deckStack")), aiHand: null, ai2Hand: null, ghost: null,
           vw: window.innerWidth || 0, vh: window.innerHeight || 0
         };
         document.querySelectorAll("#floorGrid .floor-slot").forEach(slot => {
@@ -1366,10 +1625,14 @@
         });
         s.capPi.pl = rectOf(document.querySelector('#plCap .cap-group[data-kind="pi"]'));
         s.capPi.ai = rectOf(document.querySelector('#aiCap .cap-group[data-kind="pi"]'));
+        s.capPi.ai2 = rectOf(document.querySelector('#ai2Cap .cap-group[data-kind="pi"]'));
         s.cap.pl = rectOf(document.getElementById("plCap"));
         s.cap.ai = rectOf(document.getElementById("aiCap"));
+        s.cap.ai2 = rectOf(document.getElementById("ai2Cap"));
         const aiR = rectOf(document.getElementById("aiHand"));
         if (aiR) s.aiHand = rectWH(aiR.cx, aiR.cy, 22, 36);
+        const ai2R = rectOf(document.getElementById("ai2Hand"));
+        if (ai2R) s.ai2Hand = rectWH(ai2R.cx, ai2R.cy, 22, 36);
         const g = rectOf(ghost);
         if (g) s.ghost = g;
         return s;
@@ -1431,18 +1694,20 @@
       if (mini) mini.style.opacity = "";
     }
 
-    // ④ 뺏어온 피 카드들: 상대 피 영역 → 내 피 영역으로 붉은/금빛 잔상과 함께 차례로 날아온다
-    async function stealMany(pre, oppKey, sideKey, cards, g) {
-      for (const c of (cards || [])) {
+    // ④ 뺏어온 피 카드들: 각 상대의 피 영역 → 뺏은 사람의 피 영역으로 붉은/금빛 잔상과 함께 차례로 날아온다
+    async function stealMany(pre, sideKey, entries, g) {
+      for (const e of (entries || [])) {
         if (!alive(g)) return;
-        await stealPiFx(pre, oppKey, sideKey, c, g);
+        const card = e && e.card ? e.card : e;
+        const fromKey = e && e.fromKey ? e.fromKey : (sideKey === "pl" ? "ai" : "pl");
+        await stealPiFx(pre, fromKey, sideKey, card, g);
       }
     }
 
     // ① 손패 → 바닥 (맞는 패 없음: 그 자리에 툭 안착)
     async function handToFloor(pre, who, card, g) {
       const isAi = who !== "pl";
-      const from = isAi ? pre.aiHand : pre.hand[card.id];
+      const from = isAi ? aiHandRect(pre, who) : pre.hand[card.id];
       const targetEl = document.querySelector('#floorGrid .hwatu[data-id="' + card.id + '"]');
       const to = rectOf(targetEl);
       if (!from || !to) return;
@@ -1459,7 +1724,7 @@
     // ① 손패 → 바닥 매칭 (맞는 패 위에 착지 + 금빛 강조, 덱 뽑기 전까지 고스트로 머무름)
     async function handToMatch(pre, who, card, handMatches, g) {
       const isAi = who !== "pl";
-      const from = isAi ? pre.aiHand : pre.hand[card.id];
+      const from = isAi ? aiHandRect(pre, who) : pre.hand[card.id];
       const baseCard = pre.floorCards[handMatches[handMatches.length - 1].id] || pre.floorSlots[card.m];
       if (!from || !baseCard) return;
       const to = rectAt(baseCard, 9, -3);
@@ -1476,10 +1741,10 @@
     }
 
     // ①③ 3장 뻑 먹기: 손패 → 바닥 3장 위로 → 반짝 → 4장 캡으로 수거 (+피 도둑)
-    async function handSweep(pre, who, card, handMatches, stolenCards, g) {
+    async function handSweep(pre, who, card, handMatches, stolenEntries, g) {
       const isAi = who !== "pl";
       const stackR = pre.floorSlots[card.m];
-      const from = isAi ? pre.aiHand : pre.hand[card.id];
+      const from = isAi ? aiHandRect(pre, who) : pre.hand[card.id];
       if (!stackR || !from) return;
       const dest = rectWH(stackR.cx, stackR.cy, 40, 65);
       const el = makeCard(card, from, { back: isAi });
@@ -1493,12 +1758,12 @@
       if (!alive(g)) return;
       const items = [{ card, from: dest }].concat(handMatches.map(c => ({ card: c, from: pre.floorCards[c.id] || dest })));
       await collectToCap(who, items, { duration: T.collect, stagger: 26 });
-      await stealMany(pre, who === "pl" ? "ai" : "pl", who, stolenCards, g);
+      await stealMany(pre, who, stolenEntries, g);
     }
 
     // ⑤ 폭탄: 손패 3장이 바닥으로 몰아치듯 → 화면 흔들림 + 섬광 → 4장 수거 (+피 도둑)
     async function bomb(pre, opts, g) {
-      const { who, handCards, floorCards, stolenCards } = opts;
+      const { who, handCards, floorCards, stolenEntries } = opts;
       const isAi = who !== "pl";
       const m = handCards[0].m;
       const stackR = pre.floorSlots[m] || (floorCards[0] && pre.floorCards[floorCards[0].id]);
@@ -1506,7 +1771,7 @@
       const dest = rectWH(stackR.cx, stackR.cy, 40, 65);
       const jobs = [];
       handCards.forEach((c, i) => {
-        const from = isAi ? pre.aiHand : (pre.hand[c.id] || pre.hand[handCards[0].id]);
+        const from = isAi ? aiHandRect(pre, who) : (pre.hand[c.id] || pre.hand[handCards[0].id]);
         if (!from) return;
         const el = makeCard(c, from, { back: isAi });
         if (isAi) animFlip(el, { duration: 165 }).catch(() => {});
@@ -1521,7 +1786,7 @@
       if (!alive(g)) return;
       const items = handCards.map(c => ({ card: c, from: dest })).concat(floorCards.map(c => ({ card: c, from: pre.floorCards[c.id] || dest })));
       await collectToCap(who, items, { duration: T.collect, stagger: 22 });
-      await stealMany(pre, who === "pl" ? "ai" : "pl", who, stolenCards, g);
+      await stealMany(pre, who, stolenEntries, g);
     }
 
     function fromRectFor(pre, card, plan, drawnDest) {
@@ -1533,9 +1798,9 @@
 
     // ② 덱 뒤집기 → 바닥/매칭 지점 비행 → ③ 수거 비행 → ④ 피 뺏어오기
     async function resolveDraw(pre, plan, g) {
-      const { added, drawnStays, drawn, sideKey, oppKey } = plan;
-      const stolenCards = plan.stolenCards || [];
-      const stolenSet = new Set(stolenCards.map(c => c.id));
+      const { added, drawnStays, drawn, sideKey } = plan;
+      const stolenEntries = plan.stolenEntries || [];
+      const stolenSet = new Set(stolenEntries.map(e => e.card.id));
       const collectible = added.filter(c => !stolenSet.has(c.id));
       const deckR = pre.deck;
       if (!deckR) { dropGhost(); return; }
@@ -1567,7 +1832,7 @@
         dropGhost();
         await handP;
         await collectToCap(sideKey, otherItems, { duration: T.collect, stagger: 24 });
-        await stealMany(pre, oppKey, sideKey, stolenCards, g);
+        await stealMany(pre, sideKey, stolenEntries, g);
         return;
       }
 
@@ -1583,7 +1848,7 @@
         markSlot(destSlot, "fx-land");
         dropGhost();
         await handP;
-        await stealMany(pre, oppKey, sideKey, stolenCards, g);
+        await stealMany(pre, sideKey, stolenEntries, g);
         return;
       }
 
@@ -1599,7 +1864,7 @@
       for (const it of otherItems) items.push({ card: it.card, from: it.from || destR });
       await collectToCap(sideKey, items, { duration: T.collect, stagger: 24 });
       await handP;
-      await stealMany(pre, oppKey, sideKey, stolenCards, g);
+      await stealMany(pre, sideKey, stolenEntries, g);
     }
 
     return {
@@ -1613,7 +1878,6 @@
     if (busy || G.ended) return;
     const roundRef = G;
     const side = G[who];
-    const opp = G[who === "pl" ? "ai" : "pl"];
     const idx = side.hand.findIndex(c => c.id === cardId);
     if (idx === -1) return;
     const card = side.hand[idx];
@@ -1632,19 +1896,18 @@
     // Handle bomb (3 in hand + 1 on floor)
     if (forceShakeChoice === "bomb" && sameHand.length === 3 && sameFloor.length >= 1) {
       const fxPre = fxOn ? FX.snap() : null;
-      stealPi.history = [];
       side.bomb++;
       const handCards = side.hand.filter(c => c.m === card.m);
       side.hand = side.hand.filter(c => c.m !== card.m);
       G.floor = G.floor.filter(c => c.m !== card.m);
       side.cap.push(...handCards, ...sameFloor);
-      const stolen = stealPi(opp, side, 1);
-      const stolenCards = stealPi.history.slice();
+      const stolenEntries = stealPiFromOpponents(who, 1); // 고스톱: 상대 2명에게서 피 1장씩
+      const stolen = stolenEntries.length;
       sfx.special();
-      showBanner("💣 폭탄!!", stolen ? "피 1장 뺏음 · ×2배!" : "×2배!", { tier: "big", hold: 1900 });
+      showBanner("💣 폭탄!!", stolen ? `피 ${stolen}장 뺏음 · ×2배!` : "×2배!", { tier: "big", hold: 1900 });
       if (fxPre) {
         render(); // 손패 3장이 빠진 상태를 먼저 반영하고, 오버레이 클론으로 몰아치는 모션을 보여 준다
-        try { await FX.bomb(fxPre, { who, handCards, floorCards: sameFloor, stolenCards }, fxGen); } catch {}
+        try { await FX.bomb(fxPre, { who, handCards, floorCards: sameFloor, stolenEntries }, fxGen); } catch {}
         if (G !== roundRef || G.ended) return;
       } else {
         await sleep(550);
@@ -1682,18 +1945,17 @@
       if (who === "pl") {
         pickedFromHand = await askPickFloor(handMatches, "내 패로 가져올 패 선택");
       } else {
-        pickedFromHand = pickBestCard(handMatches);
+        pickedFromHand = aiPickFloor(who, handMatches);
       }
       if (G !== roundRef) return;
     } else if (handMatches.length === 3) {
-      // 먹기 (3장 싹 먹기 + 피 1장 뺏기)
+      // 먹기 (3장 싹 먹기 + 상대 피 1장씩 뺏기)
       G.floor = G.floor.filter(c => c.m !== card.m);
       side.cap.push(card, ...handMatches);
-      stealPi.history = [];
-      const st = stealPi(opp, side, 1);
-      sweptStolen = stealPi.history.slice();
+      sweptStolen = stealPiFromOpponents(who, 1);
+      const st = sweptStolen.length;
       sfx.special();
-      showBanner("🔥 뻑 먹기!", st ? "피 1장 뺏음!" : "4장 획득!", { tier: "mid", hold: 1650 });
+      showBanner("🔥 뻑 먹기!", st ? `피 ${st}장 뺏음!` : "4장 획득!", { tier: "mid", hold: 1650 });
     }
 
     render();
@@ -1720,7 +1982,6 @@
   async function drawAndResolve(who, handMonth, alreadySwept3, pickedFromHand, playedCard = null, handMatchCount = 0) {
     const roundRef = G;
     const side = G[who];
-    const opp = G[who === "pl" ? "ai" : "pl"];
     const deckEl = document.getElementById("deckStack");
     deckEl.classList.remove("flipping"); void deckEl.offsetWidth; deckEl.classList.add("flipping");
 
@@ -1730,8 +1991,7 @@
     const fxPre = fxOn ? FX.snap() : null; // 렌더 전 좌표 스냅샷
     const capStart = side.cap.length;
     const handPair = []; // 손패 매칭으로 바로 캡에 들어가는 패 id (모션 구분용)
-    stealPi.last = null;
-    stealPi.history = []; // 이번 처리에서 뺏어온 피 카드들 (모션용)
+    const stolenEntries = []; // 이번 처리에서 뺏어온 피 카드들 {card, fromKey} (모션용)
     const drawn = G.deck.shift();
     sfx.slap();
 
@@ -1742,8 +2002,10 @@
     if (playedCard && !pickedFromHand && !alreadySwept3 && drawn.m === playedCard.m && sameFloorBeforeDraw.length === 1) {
       G.floor = G.floor.filter(c => c.id !== playedCard.id);
       side.cap.push(playedCard, drawn);
-      const st = stealPi(opp, side, 1);
-      events.push("쪽!" + (st ? " 피+1" : ""));
+      const stE = stealPiFromOpponents(who, 1);
+      stolenEntries.push(...stE);
+      const st = stE.length;
+      events.push("쪽!" + (st ? ` 피+${st}` : ""));
       sfx.special();
     }
     // Case: 뻑 (설사) - 바닥 1장과 맞춘 패에 뒤집은 패가 같은 월!
@@ -1773,8 +2035,10 @@
         G.floor = G.floor.filter(c => c.id !== dMatches[0].id);
         side.cap.push(drawn, dMatches[0]);
         if (drawn.m === handMonth && pickedFromHand) {
-          const st = stealPi(opp, side, 1);
-          events.push("따닥!" + (st ? " 피+1" : ""));
+          const stE = stealPiFromOpponents(who, 1);
+          stolenEntries.push(...stE);
+          const st = stE.length;
+          events.push("따닥!" + (st ? ` 피+${st}` : ""));
           sfx.special();
         } else {
           sfx.match();
@@ -1782,7 +2046,7 @@
       } else if (dMatches.length === 2) {
         let pickD = null;
         if (who === "pl") pickD = await askPickFloor(dMatches, "뒤집은 패로 가져올 패");
-        else pickD = pickBestCard(dMatches);
+        else pickD = aiPickFloor(who, dMatches);
         if (G !== roundRef) return;
         G.floor = G.floor.filter(c => c.id !== pickD.id);
         side.cap.push(drawn, pickD);
@@ -1790,16 +2054,20 @@
       } else if (dMatches.length === 3) {
         G.floor = G.floor.filter(c => c.m !== drawn.m);
         side.cap.push(drawn, ...dMatches);
-        const st = stealPi(opp, side, 1);
-        events.push("뻑 먹기!" + (st ? " 피+1" : ""));
+        const stE = stealPiFromOpponents(who, 1);
+        stolenEntries.push(...stE);
+        const st = stE.length;
+        events.push("뻑 먹기!" + (st ? ` 피+${st}` : ""));
         sfx.special();
       }
     }
 
     // 싹쓸이 (바닥이 완전히 빔, 마지막 패 제외)
     if (G.floor.length === 0 && G.deck.length > 0) {
-      const st = stealPi(opp, side, 1);
-      events.push("싹쓸이!" + (st ? " 피+1" : ""));
+      const stE = stealPiFromOpponents(who, 1);
+      stolenEntries.push(...stE);
+      const st = stE.length;
+      events.push("싹쓸이!" + (st ? ` 피+${st}` : ""));
       sfx.special();
     }
 
@@ -1816,8 +2084,8 @@
         const plan = {
           added,
           drawnStays: G.floor.some(c => c.id === drawn.id),
-          drawn, sideKey: who, oppKey: who === "pl" ? "ai" : "pl",
-          stolenCards: stealPi.history.slice(), playedCard, handPair, handMonth
+          drawn, sideKey: who,
+          stolenEntries: stolenEntries.slice(), playedCard, handPair, handMonth
         };
         await FX.resolveDraw(fxPre, plan, fxGen);
         fxDone = true;
@@ -1826,24 +2094,24 @@
     }
     if (!fxDone) await sleep(420);
 
-    // Check win (7점 이상 & 이전 고보다 기본 점수가 올랐을 때)
+    // Check win (기준 점수 이상 & 이전 고보다 기본 점수가 올랐을 때) — 맞고 7점 / 고스톱 3점
+    const threshold = winThreshold();
     const sc = calcScore(side);
-    const handEmpty = G.pl.hand.length === 0 && G.ai.hand.length === 0;
-    if (!handEmpty && sc.pts >= 7 && sc.basePts > side.lastGoScore) {
+    const handEmpty = playerKeys().every(k => G[k].hand.length === 0);
+    if (!handEmpty && sc.pts >= threshold && sc.basePts > side.lastGoScore) {
       if (who === "pl") {
         openGoStopModal(sc);
         return;
       } else {
-        // AI Go/Stop decision
-        const aiWantGo = G.deck.length >= 6 && calcScore(G.pl).pts <= 4 && side.go < 2;
-        if (aiWantGo) {
+        // AI Go/Stop decision (난이도별)
+        if (aiWantsGo(who, sc)) {
           side.go++; side.lastGoScore = sc.basePts;
           sfx.go();
-          showBanner(`${opponentName} ${side.go}고!`, `현재 ${calcScore(side).pts}점`);
+          showBanner(`${nameOf(who)} ${side.go}고!`, `현재 ${calcScore(side).pts}점`);
           await sleep(fxOn ? fxMs(800) : 800);
           finishTurn(who);
         } else {
-          endRound("ai");
+          endRound(who);
         }
         return;
       }
@@ -1855,13 +2123,14 @@
   function finishTurn(prevWho) {
     if (G.ended) return;
     try { FX.dropGhost(); } catch {}
-    if (G.pl.hand.length === 0 && G.ai.hand.length === 0) {
-      // 양쪽 패 소진: 7점을 넘긴 쪽이 있으면 그쪽 승리(둘 다면 점수 높은 쪽), 없으면 나가리
-      const plPts = calcScore(G.pl).pts;
-      const aiPts = calcScore(G.ai).pts;
-      if (plPts >= 7 || aiPts >= 7) {
-        const winner = (plPts >= 7 && (aiPts < 7 || plPts >= aiPts)) ? "pl" : "ai";
-        endRound(winner);
+    const keys = playerKeys();
+    if (keys.every(k => G[k].hand.length === 0)) {
+      // 모든 참가자 패 소진: 기준 점수(맞고 7 / 고스톱 3)를 넘긴 쪽이 있으면 그중 점수 높은 쪽 승리, 없으면 나가리
+      const threshold = winThreshold();
+      const qualified = keys.map(k => ({ k, pts: calcScore(G[k]).pts })).filter(x => x.pts >= threshold);
+      if (qualified.length) {
+        qualified.sort((a, b) => (b.pts - a.pts) || (a.k === "pl" ? -1 : 0) - (b.k === "pl" ? -1 : 0) || keys.indexOf(a.k) - keys.indexOf(b.k));
+        endRound(qualified[0].k);
         return;
       }
       G.ended = true;
@@ -1869,43 +2138,22 @@
       openResultModal(null, null);
       return;
     }
-    G.turn = prevWho === "pl" ? "ai" : "pl";
-    busy = false;
-    // 폭탄으로 한쪽 손패가 먼저 비면 그 차례는 건너뛰고 남은 쪽이 이어서 진행 (빈 손패로 멈추는 것 방지)
-    if (G.turn === "ai" && G.ai.hand.length === 0) G.turn = "pl";
-    if (G.turn === "pl" && G.pl.hand.length === 0) G.turn = "ai";
-    setHint(G.turn === "pl" ? "내 차례! 낼 패를 눌러 주세요." : `${withJosa(opponentName, "이", "가")} 생각 중...`);
-    render();
-    if (G.turn === "ai") setTimeout(aiTurn, FX.enabled() ? fxMs(720) : 720);
-  }
-
-  function aiTurn() {
-    if (!G || G.ended || G.turn !== "ai") return;
-    if (G.ai.hand.length === 0) { finishTurn("ai"); return; }
-    // Smart heuristic: prefer matching high-value floor card
-    let bestCard = G.ai.hand[0];
-    let bestVal = -999;
-    const floorCounts = countByMonth(G.floor);
-    for (const c of G.ai.hand) {
-      const mList = G.floor.filter(fc => fc.m === c.m);
-      let v = 0;
-      if (mList.length === 3) v = 120;
-      else if (mList.length > 0) {
-        const target = pickBestCard(mList);
-        v = 30 + cardValue(c) + cardValue(target);
-      } else {
-        // Discard lowest-value card
-        v = -cardValue(c) - (floorCounts[c.m] ? 5 : 0);
-      }
-      if (v > bestVal) { bestVal = v; bestCard = c; }
+    // 다음 차례 (시계 방향: 나 → AI1 → AI2 → 나 ...) — 손패가 빈 참가자는 건너뛴다
+    let next = null;
+    const i = keys.indexOf(prevWho);
+    for (let step = 1; step <= keys.length; step++) {
+      const k = keys[(i + step) % keys.length];
+      if (G[k].hand.length > 0) { next = k; break; }
     }
-    // Check AI bomb
-    const sameH = G.ai.hand.filter(c => c.m === bestCard.m);
-    const sameF = G.floor.filter(c => c.m === bestCard.m);
-    const choice = (sameH.length === 3 && sameF.length >= 1) ? "bomb" : null;
-    playCard("ai", bestCard.id, choice);
+    if (!next) { G.turn = prevWho; busy = false; render(); return; }
+    G.turn = next;
+    busy = false;
+    setHint(G.turn === "pl" ? "내 차례! 낼 패를 눌러 주세요." : `${withJosa(nameOf(G.turn), "이", "가")} 생각 중...`);
+    render();
+    if (G.turn !== "pl") setTimeout(() => aiTurn(G.turn), FX.enabled() ? fxMs(720) : 720);
   }
 
+  // ===== AI 난이도별 플레이 (하수 easy · 중수 normal · 고수 hard · 초고수 master) =====
   function cardValue(c) {
     if (c.type === "gwang") return 18;
     if (c.tag === "bird") return 13;
@@ -1918,20 +2166,249 @@
     return arr.slice().sort((a,b) => cardValue(b) - cardValue(a))[0];
   }
 
+  // 카드 묶음의 "기대 점수" (완성 점수 + 세트 진행도 가산점) — 고수/초고수 AI의 조합 평가용
+  function evalPotential(cards) {
+    const gwang = cards.filter(c => c.type === "gwang");
+    const big = gwang.some(c => c.tag === "bigwang");
+    const yeol = cards.filter(c => c.type === "yeol");
+    const birds = yeol.filter(c => c.tag === "bird").length;
+    const tti = cards.filter(c => c.type === "tti");
+    const hong = tti.filter(c => c.tag === "hong").length;
+    const chung = tti.filter(c => c.tag === "chung").length;
+    const cho = tti.filter(c => c.tag === "cho").length;
+    const pi = piCount(cards);
+    let v = 0;
+    if (gwang.length >= 5) v += 15; else if (gwang.length === 4) v += 4; else if (gwang.length === 3) v += big ? 2 : 3;
+    else if (gwang.length === 2) v += 1.3; else if (gwang.length === 1) v += big ? 0.5 : 0.3;
+    if (birds >= 3) v += 5; else if (birds === 2) v += 2.2; else if (birds === 1) v += 0.6;
+    if (yeol.length >= 5) v += yeol.length - 4; else if (yeol.length === 4) v += 0.8; else if (yeol.length === 3) v += 0.3;
+    for (const n of [hong, chung, cho]) { if (n >= 3) v += 3; else if (n === 2) v += 1.5; else if (n === 1) v += 0.35; }
+    if (tti.length >= 5) v += tti.length - 4; else if (tti.length === 4) v += 0.7; else if (tti.length === 3) v += 0.25;
+    if (pi >= 10) v += pi - 9; else if (pi === 9) v += 0.8; else if (pi === 8) v += 0.45; else if (pi === 7) v += 0.2;
+    return v;
+  }
+
+  // 보이는 패(모든 참가자 cap + 바닥 + 내 손패)의 월별 장수 — 초고수 AI 카드 카운팅용
+  function seenMonthCounts(who) {
+    const map = {};
+    const add = (c) => { map[c.m] = (map[c.m] || 0) + 1; };
+    for (const k of playerKeys()) for (const c of G[k].cap) add(c);
+    for (const c of G.floor) add(c);
+    for (const c of G[who].hand) add(c);
+    return map;
+  }
+
+  // 이 카드를 버리면 상대가 노리는 세트를 완성시켜 줄 위험(저지 가치) — 초고수 AI 방어용
+  function denyRisk(c, who) {
+    let v = 0;
+    for (const ok of opponentsOf(who)) {
+      const oc = G[ok].cap;
+      const og = oc.filter(x => x.type === "gwang").length;
+      const ob = oc.filter(x => x.tag === "bird").length;
+      const oh = oc.filter(x => x.type === "tti" && x.tag === "hong").length;
+      const och = oc.filter(x => x.type === "tti" && x.tag === "chung").length;
+      const oo = oc.filter(x => x.type === "tti" && x.tag === "cho").length;
+      const opi = piCount(oc);
+      const oy = oc.filter(x => x.type === "yeol").length;
+      const ott = oc.filter(x => x.type === "tti").length;
+      if (c.type === "gwang" && og === 2) v += 6;
+      if (c.tag === "bird" && ob === 2) v += 8;
+      if (c.type === "tti" && c.tag === "hong" && oh === 2) v += 5;
+      if (c.type === "tti" && c.tag === "chung" && och === 2) v += 5;
+      if (c.type === "tti" && c.tag === "cho" && oo === 2) v += 5;
+      if ((c.type === "pi" || c.type === "ssangpi") && opi >= 9) v += c.type === "ssangpi" ? 7 : 4;
+      if (c.type === "yeol" && oy === 4) v += 2.5;
+      if (c.type === "tti" && ott === 4) v += 2;
+    }
+    return v;
+  }
+
+  // AI가 바닥에 2장 깔린 월에서 가져올 패 선택
+  function aiPickFloor(who, cards) {
+    const diff = aiDiff;
+    if (diff === "easy") return cards[Math.floor(Math.random() * cards.length)]; // 비효율 선택
+    if (diff === "normal") return pickBestCard(cards);
+    const cap = G[who].cap;
+    const base = evalPotential(cap);
+    let best = cards[0], bs = -1e9;
+    for (const f of cards) {
+      let s = (evalPotential(cap.concat([f])) - base) * 10 + cardValue(f);
+      if (diff === "master") s += denyRisk(f, who) * 1.5;
+      if (s > bs) { bs = s; best = f; }
+    }
+    return best;
+  }
+
+  // 하수: 랜덤 위주 (매칭 패가 있어도 가끔 헛내고, 흔들기·폭탄 소극적, 고 거의 안 부름)
+  function aiEasyPick(who) {
+    const side = G[who];
+    const hand = side.hand;
+    const playable = hand.filter(c => G.floor.some(f => f.m === c.m));
+    let pick = null;
+    if (playable.length && Math.random() < 0.72) pick = playable[Math.floor(Math.random() * playable.length)];
+    else pick = hand[Math.floor(Math.random() * hand.length)];
+    const sameH = hand.filter(c => c.m === pick.m);
+    const sameF = G.floor.filter(c => c.m === pick.m);
+    let choice = null;
+    if (sameH.length === 3) {
+      if (sameF.length >= 1 && Math.random() < 0.5) choice = "bomb";
+      else if (sameF.length === 0 && Math.random() < 0.12) choice = "shake";
+    }
+    return { card: pick, choice };
+  }
+
+  // 중수: 기존 v4 휴리스틱 (광/열/띠/피 기본 우선, 적당한 고/스톱)
+  function aiNormalPick(who) {
+    const side = G[who];
+    let bestCard = side.hand[0];
+    let bestVal = -999;
+    const floorCounts = countByMonth(G.floor);
+    for (const c of side.hand) {
+      const mList = G.floor.filter(fc => fc.m === c.m);
+      let v = 0;
+      if (mList.length === 3) v = 120;
+      else if (mList.length > 0) {
+        const target = pickBestCard(mList);
+        v = 30 + cardValue(c) + cardValue(target);
+      } else {
+        v = -cardValue(c) - (floorCounts[c.m] ? 5 : 0);
+      }
+      if (v > bestVal) { bestVal = v; bestCard = c; }
+    }
+    const sameH = side.hand.filter(c => c.m === bestCard.m);
+    const sameF = G.floor.filter(c => c.m === bestCard.m);
+    const choice = (sameH.length === 3 && sameF.length >= 1) ? "bomb" : null;
+    return { card: bestCard, choice };
+  }
+
+  // 고수: 높은 가치 조합(광·고도리·단·쌍피) 우선 + 바닥 2장 월의 따닥 기대 + 적극 흔들기/폭탄
+  // 초고수: 고수 + 카드 카운팅(안전한 패 버리기) + 위험 패(광·쌍피·단 완성 패) 방어
+  function aiStrongPick(who, master) {
+    const side = G[who];
+    const hand = side.hand;
+    const cap = side.cap;
+    const baseEval = evalPotential(cap);
+    const seen = master ? seenMonthCounts(who) : null;
+    let best = hand[0], bestScore = -1e9, bestChoice = null;
+    for (const c of hand) {
+      const sameH = hand.filter(h => h.m === c.m);
+      const floorM = G.floor.filter(f => f.m === c.m);
+      if (sameH.length === 3 && floorM.length >= 1) {
+        return { card: c, choice: "bomb" }; // 폭탄은 항상 이득
+      }
+      if (floorM.length > 0) {
+        let tgtScore = -1e9;
+        for (const f of floorM) {
+          let s = (evalPotential(cap.concat([c, f])) - baseEval) * 10 + cardValue(f) + 2;
+          if (master) s += denyRisk(f, who) * 1.2;
+          if (s > tgtScore) tgtScore = s;
+        }
+        let score = 100 + tgtScore;
+        if (floorM.length === 2) score += 4; // 따닥 기대
+        if (score > bestScore) { bestScore = score; best = c; bestChoice = null; }
+      } else if (sameH.length === 3) {
+        // 흔들기: 이긴 쪽에만 ×2가 붙으므로 지는 쪽에는 손해가 없다 → 고수·초고수는 항상 흔들기
+        return { card: c, choice: "shake" };
+      } else {
+        let score;
+        if (!master) {
+          const live = sameH.length === 1; // 같은 월이 더 없으면 일단 버림 위험
+          score = -cardValue(c) - (live ? 2 : 0);
+        } else {
+          const unseenOthers = Math.max(0, 4 - (seen[c.m] || 0)); // 이 카드 제외 아직 안 보인 같은 월 패 수
+          const live = unseenOthers > 0;
+          const pRisk = live ? Math.min(1, 0.30 * unseenOthers) : 0;
+          const deny = denyRisk(c, who);
+          const loss = cardValue(c) * 0.6 + Math.max(0, cardValue(c) - 8) * 0.8 + deny * 1.2;
+          score = -(pRisk * loss);
+          if (!live) score += 6; // 안전한(죽은 월) 패를 최우선으로 버린다
+        }
+        if (score > bestScore) { bestScore = score; best = c; bestChoice = null; }
+      }
+    }
+    return { card: best, choice: bestChoice };
+  }
+
+  // AI의 고/스톱 판단 — 난이도별
+  function aiWantsGo(who, sc) {
+    const side = G[who];
+    const diff = aiDiff;
+    const threshold = winThreshold();
+    const deckLeft = G.deck.length;
+
+    if (diff === "easy") return false; // 거의 안 부름
+    if (diff === "normal") {
+      // v4와 같은 수준: 덱이 넉넉하고 상대가 한참 멀 때, 2고까지만
+      const maxOppN = Math.max(...opponentsOf(who).map(k => calcScore(G[k]).pts));
+      return deckLeft >= 6 && maxOppN <= Math.max(1, threshold - 3) && side.go < 2;
+    }
+    // 고수·초고수: 지금 스톱했을 때의 확정 점수와 고를 불렀을 때의 기대값을 비교해 최적으로 판단
+    if (side.go >= 3 || deckLeft === 0) return false;
+    const nextGo = side.go + 1;
+    const stopTotal = calcFinal(who).total; // 스톱 시 확정 총점 (피박·광박 등 배수 포함)
+    const goMult = nextGo >= 3 ? 2 : 1;
+    const goTotal = stopTotal * (((sc.pts + nextGo) * goMult) / Math.max(1, sc.pts));
+    // 상대들이 남은 턴 동안 기준 점수까지 도달할 확률 추정 (남은 턴이 많고 격차가 작을수록 위험)
+    let pWin = 1;
+    for (const k of opponentsOf(who)) {
+      const gap = threshold - calcScore(G[k]).pts;
+      if (gap <= 0) { pWin = 0; break; }
+      const turns = Math.min(G[k].hand.length, deckLeft);
+      const lambda = turns * (isGostop() ? 0.8 : 1.1);
+      let term = Math.exp(-lambda), cdf = term;
+      for (let n = 1; n < gap; n++) { term *= lambda / n; cdf += term; }
+      const pReach = Math.max(0, Math.min(1, 1 - cdf));
+      pWin *= (1 - pReach);
+    }
+    // 기대값이 스톱을 확실히 넘을 때만 고 — 초고수는 더 보수적으로
+    const margin = diff === "master" ? 1.4 : 1.25;
+    return pWin * goTotal > stopTotal * margin;
+  }
+
+  function aiTurn(who) {
+    who = who || (G && G.turn);
+    if (!G || G.ended || G.turn !== who || who === "pl") return;
+    const side = G[who];
+    if (side.hand.length === 0) { finishTurn(who); return; }
+    const diff = aiDiff;
+    let pick;
+    if (diff === "easy") pick = aiEasyPick(who);
+    else if (diff === "normal") pick = aiNormalPick(who);
+    else pick = aiStrongPick(who, diff === "master");
+    if (!pick || !pick.card) pick = { card: side.hand[0], choice: null };
+    playCard(who, pick.card.id, pick.choice);
+  }
+
+  // ===== 난이도 해금 진행도 =====
+  // 승리 시 최종 점수(res.total)를 누적 합산한다. 패배·나가리에는 줄지 않는다.
+  function addRankPoints(pts) {
+    const gain = Math.max(0, Math.floor(Number(pts) || 0));
+    if (gain <= 0) return [];
+    const before = rankPts;
+    rankPts += gain;
+    S.set("matgo_rank_pts", rankPts);
+    try { renderDiffUI(); } catch {}
+    return DIFFS.filter(d => d.need > before && d.need <= rankPts);
+  }
+
   function endRound(winnerKey) {
     G.ended = true;
     const res = calcFinal(winnerKey);
     lastWinner = winnerKey;
     nextRoundMult = 1;
+    let unlocked = [];
     if (winnerKey === "pl") {
       chips += res.money;
       res.charged = res.money;
       wins++;
       if (res.money > bestWin) bestWin = res.money;
       S.set("matgo_chips", chips); S.set("matgo_wins", wins); S.set("matgo_best", bestWin);
+      unlocked = addRankPoints(res.total); // 고스톱은 패자 2명에게서 얻은 점수 합
       sfx.win();
     } else {
-      res.charged = Math.min(chips, res.money); // 가진 점수 밑으로는 빠지지 않게(음수 방지)
+      // 고스톱에서 플레이어가 패자면: 플레이어 본인의 패자 몫만 차감 (보유 점수 한도)
+      const payPoints = (res.gostop && res.player) ? res.player.total : res.total;
+      res.charged = Math.min(chips, payPoints * unit); // 가진 점수 밑으로는 빠지지 않게(음수 방지)
       chips -= res.charged;
       losses++;
       S.set("matgo_chips", chips); S.set("matgo_losses", losses);
@@ -1939,6 +2416,7 @@
     }
     render();
     openResultModal(winnerKey, res);
+    if (unlocked.length) openUnlockModal(unlocked);
   }
 
   // ===== Modals =====
@@ -2006,15 +2484,39 @@
     openModal("goStopModal");
   }
 
+  function loserTagText(lo) {
+    if (!lo.mults || !lo.mults.length) return "";
+    return " (" + lo.mults.map(([k]) => "×" + k.split(" ×")[0]).join(" · ") + ")";
+  }
+
   function openResultModal(winnerKey, res) {
     const t = document.getElementById("resTitle");
     const sub = document.getElementById("resSub");
     const d = document.getElementById("resDetail");
+    const gs = isGostop();
     if (!winnerKey) {
       t.textContent = "🤝 나가리! (무승부)";
       sub.textContent = `다음 판은 자동으로 ×${nextRoundMult}배 판으로 이어져요!`;
-      d.innerHTML = `<div class="detail-row"><span>내 점수</span><span>${calcScore(G.pl).pts}점</span></div>
-                     <div class="detail-row"><span>${opponentName} 점수</span><span>${calcScore(G.ai).pts}점</span></div>`;
+      let nag = `<div class="detail-row"><span>내 점수</span><span>${calcScore(G.pl).pts}점</span></div>`
+              + `<div class="detail-row"><span>${opponentName} 점수</span><span>${calcScore(G.ai).pts}점</span></div>`;
+      if (gs) nag += `<div class="detail-row"><span>${opponentName2} 점수</span><span>${calcScore(G.ai2).pts}점</span></div>`;
+      d.innerHTML = nag;
+    } else if (gs) {
+      // 고스톱 3인: 승자 내역 + 공통 배수 + 패자별 내역(×피박/×광박) + 합계
+      const won = winnerKey === "pl";
+      t.textContent = won ? "🎊 승리!!" : `😅 ${nameOf(winnerKey)} 승리`;
+      sub.textContent = won ? "가상 점수 획득!" : "다음 판에 바로 복수전 가자!";
+      const rows = res.ws.details.map(([k,v]) => `<div class="detail-row"><span>${k}</span><span>+${v}점</span></div>`).join("");
+      const mrows = res.mults.map(([k]) => `<div class="detail-row" style="color:#ffd86b"><span>배수</span><span>${k}</span></div>`).join("");
+      const lrows = res.losers.map(lo =>
+        `<div class="detail-row"><span>${lo.key === "pl" ? "나" : lo.name}</span><span>${lo.total.toLocaleString()}점${loserTagText(lo)}</span></div>`
+      ).join("");
+      const sumRow = `<div class="detail-row" style="color:#ffd86b"><span>패자 합계</span><span>${res.losers.map(lo => lo.total).join(" + ")} = ${res.total}점</span></div>`;
+      const change = res.charged === undefined ? res.money : res.charged;
+      const basePoints = won ? res.total : (res.player ? res.player.total : res.total);
+      const clampNote = (!won && change < basePoints * unit) ? " · 보유 점수 한도" : "";
+      d.innerHTML = rows + mrows + lrows + sumRow +
+        `<div class="detail-row total"><span>${won?"획득":"차감"}</span><span>${won?"+":"-"}${change.toLocaleString()}점 (${basePoints}점 × ${unit}${clampNote})</span></div>`;
     } else {
       const won = winnerKey === "pl";
       t.textContent = won ? "🎊 승리!!" : `😅 ${opponentName} 승리`;
@@ -2030,6 +2532,113 @@
         `<div class="detail-row total"><span>${won?"획득":"차감"}</span><span>${won?"+":"-"}${change.toLocaleString()}점 (${res.total}점 × ${unit}${clampNote})</span></div>`;
     }
     openModal("resultModal");
+  }
+
+  // ===== 난이도 선택 모달 / 해금 축하 모달 =====
+  function setDiffMsg(msg, warn = false) {
+    const m = document.getElementById("diffMsg");
+    if (!m) return;
+    m.textContent = msg;
+    m.classList.remove("warn");
+    if (warn) { void m.offsetWidth; m.classList.add("warn"); }
+  }
+
+  function renderDiffUI() {
+    const cur = DIFF_BY_KEY[aiDiff] || DIFFS[0];
+    const main = document.getElementById("diffBtnMain");
+    if (main) main.innerHTML = `${cur.emoji} ${cur.name} <span class="caret">▾</span>`;
+    const next = nextLockedDiff();
+    const sub = document.getElementById("diffBtnSub");
+    if (sub) sub.textContent = next ? `${next.name} 해금까지 ${Math.min(rankPts, next.need)} / ${next.need}점` : "최고 난이도 해금 완료!";
+    const fill = document.getElementById("diffBtnFill");
+    if (fill) {
+      const idx = next ? DIFFS.indexOf(next) : DIFFS.length;
+      const prevNeed = idx > 0 ? DIFFS[idx - 1].need : 0;
+      const pct = next ? Math.min(100, Math.max(0, ((rankPts - prevNeed) / (next.need - prevNeed)) * 100)) : 100;
+      fill.style.width = pct.toFixed(1) + "%";
+    }
+    const totalEl = document.getElementById("diffTotalPts");
+    if (totalEl) totalEl.textContent = `${rankPts.toLocaleString()}점`;
+    const list = document.getElementById("diffList");
+    if (list) {
+      list.innerHTML = DIFFS.map(d => {
+        const unlocked = rankPts >= d.need;
+        const selected = d.key === aiDiff;
+        const pct = d.need === 0 ? 100 : Math.min(100, (rankPts / d.need) * 100);
+        const need = d.need === 0 ? "기본 해금" : (unlocked ? `해금 완료 (누적 ${d.need}점)` : `누적 ${d.need}점 달성 시 해금 (현재 ${rankPts}점)`);
+        const tag = selected ? '<span class="diff-tag sel">선택 중</span>' : (unlocked ? '<span class="diff-tag">해금됨</span>' : '<span class="diff-tag">잠김</span>');
+        return `<button type="button" class="diff-row${selected ? " selected" : ""}${unlocked ? "" : " locked"}" data-diff="${d.key}">`
+          + `<span class="diff-emoji">${unlocked ? d.emoji : "🔒"}</span>`
+          + `<span class="diff-info">`
+          + `<span class="diff-name">${d.name}${tag}</span>`
+          + `<span class="diff-desc">${d.desc}</span>`
+          + `<span class="diff-bar"><i style="width:${pct.toFixed(1)}%"></i></span>`
+          + `<span class="diff-need">${need}</span>`
+          + `</span>`
+          + `<span class="diff-state">${selected ? "사용 중" : (unlocked ? "선택" : "🔒")}</span>`
+          + `</button>`;
+      }).join("");
+      const rows = list.querySelectorAll(".diff-row");
+      if (rows && rows.forEach) rows.forEach(btn => {
+        btn.onclick = () => onDiffRowClick(btn.getAttribute("data-diff"));
+      });
+    }
+  }
+
+  function onDiffRowClick(key) {
+    const d = DIFF_BY_KEY[key];
+    if (!d) return;
+    if (rankPts < d.need) {
+      // 잠긴 난이도 안내
+      setDiffMsg(`누적 ${d.need}점 달성 시 해금 (현재 ${rankPts}점)`, true);
+      return;
+    }
+    aiDiff = key;
+    S.set("matgo_ai_diff", key);
+    renderDiffUI();
+    setDiffMsg(`${d.emoji} ${d.name} AI로 변경! 이제 ${d.name} AI와 붙어요.`, false);
+  }
+
+  function openUnlockModal(newly) {
+    const title = document.getElementById("unlockTitle");
+    const desc = document.getElementById("unlockDesc");
+    const btns = document.getElementById("unlockBtns");
+    title.textContent = newly.length > 1
+      ? `🎉 ${newly.map(d => d.name).join(" · ")} 해금!`
+      : `🎉 ${newly[0].name} 해금!`;
+    desc.textContent = newly.length > 1
+      ? `누적 ${rankPts}점 달성! 이제 ${newly.map(d => d.name).join("·")} AI와 붙을 수 있어!`
+      : `누적 ${newly[0].need}점 달성! 이제 ${newly[0].name} AI와 붙을 수 있어!`;
+    btns.innerHTML = "";
+    newly.forEach(d => {
+      const b = document.createElement("button");
+      b.className = "btn btn-go";
+      b.textContent = `${d.emoji} 바로 ${d.name} AI 선택!`;
+      b.onclick = () => {
+        aiDiff = d.key; S.set("matgo_ai_diff", d.key);
+        closeModal("unlockModal");
+        renderDiffUI();
+      };
+      btns.appendChild(b);
+    });
+    const later = document.createElement("button");
+    later.className = "btn btn-sub";
+    later.textContent = "나중에";
+    later.onclick = () => closeModal("unlockModal");
+    btns.appendChild(later);
+    openModal("unlockModal");
+  }
+
+  // ===== 모드 전환 (맞고 2인 ↔ 고스톱 3인) — 전환 시 새 판 시작 =====
+  function setMode(nextMode) {
+    const m = nextMode === "gostop" ? "gostop" : "matchgo";
+    if (m === mode) return;
+    mode = m;
+    S.set("matgo_mode", mode);
+    lastWinner = "pl";
+    nextRoundMult = 1;
+    startRound();
+    showBanner(m === "gostop" ? "🀄 고스톱 3인!" : "🃏 맞고 2인!", "새 판 시작!");
   }
 
   function openModal(id) { document.getElementById(id).classList.add("open"); }
@@ -2053,6 +2662,14 @@
 
   function render() {
     if (!G) return;
+    const gs = isGostop();
+    const bodyEl = document.body;
+    if (bodyEl && bodyEl.classList) bodyEl.classList.toggle("mode-gostop", gs);
+    const ai2z = document.getElementById("ai2Zone");
+    if (ai2z && ai2z.style) ai2z.style.display = gs ? "" : "none";
+    const modeBtns = document.querySelectorAll("#modeSeg button");
+    if (modeBtns && modeBtns.forEach) modeBtns.forEach(b => b.classList.toggle("on", b.getAttribute("data-mode") === (gs ? "gostop" : "matchgo")));
+
     document.getElementById("chipsPill").textContent = `${chips.toLocaleString()}점`;
     document.getElementById("btnSound").textContent = muted ? "🔇" : "🔊";
     document.getElementById("aiName").textContent = opponentName;
@@ -2090,6 +2707,23 @@
     document.getElementById("aiHand").innerHTML = G.ai.hand.map(() => `<div class="card-back-sm"></div>`).join("");
     renderCap(document.getElementById("aiCap"), G.ai);
     renderCap(document.getElementById("plCap"), G.pl);
+
+    // AI 2 (고스톱 3인)
+    if (gs && G.ai2) {
+      document.getElementById("ai2Name").textContent = opponentName2;
+      const as2 = calcScore(G.ai2);
+      document.getElementById("ai2Score").textContent = `${as2.pts}점`;
+      document.getElementById("ai2Zone").classList.toggle("active-turn", G.turn === "ai2" && !G.ended);
+      document.getElementById("ai2Sun").style.display = lastWinner === "ai2" ? "inline-flex" : "none";
+      const a2g = document.getElementById("ai2GoBadge");
+      a2g.style.display = G.ai2.go > 0 ? "inline-flex" : "none";
+      a2g.textContent = `${G.ai2.go}고`;
+      const a2sb = document.getElementById("ai2ShakeBadge");
+      a2sb.style.display = (G.ai2.shake + G.ai2.bomb) > 0 ? "inline-flex" : "none";
+      a2sb.textContent = `×${Math.pow(2, G.ai2.shake + G.ai2.bomb)}`;
+      document.getElementById("ai2Hand").innerHTML = G.ai2.hand.map(() => `<div class="card-back-sm"></div>`).join("");
+      renderCap(document.getElementById("ai2Cap"), G.ai2);
+    }
 
     // Floor grouped by month
     const byMonth = {};
@@ -2136,14 +2770,25 @@
       b.onclick = () => playCard("pl", c.id, null);
       ph.appendChild(b);
     });
+
+    renderDiffUI();
   }
 
   // ===== Button Wiring =====
+  document.querySelectorAll("#modeSeg button").forEach(btn => {
+    btn.onclick = () => setMode(btn.getAttribute("data-mode"));
+  });
+  document.getElementById("btnDiff").onclick = () => {
+    renderDiffUI();
+    setDiffMsg("");
+    openModal("diffModal");
+  };
+  document.getElementById("btnCloseDiff").onclick = () => closeModal("diffModal");
   document.getElementById("btnSound").onclick = () => {
     muted = !muted; S.set("matgo_mute", muted ? 1 : 0); render();
   };
   document.getElementById("btnNew").onclick = () => {
-    if (!G.ended && G.pl.hand.length < 10) {
+    if (!G.ended && G.pl.hand.length < (isGostop() ? 7 : 10)) {
       showBanner("새 판 시작!");
     }
     startRound();
@@ -2175,6 +2820,7 @@
   // ===== 자동 테스트용 훅 (Node 테스트에서만 사용, 게임 동작에는 영향 없음) =====
   window.__matgoTest = {
     OPPONENT_NAMES,
+    DIFFS,
     withJosa,
     buildDeck,
     piCount,
@@ -2186,9 +2832,35 @@
     endRound,
     playCard,
     render,
+    isGostop,
+    playerKeys,
+    opponentsOf,
+    winThreshold,
+    nameOf,
+    evalPotential,
+    seenMonthCounts,
+    denyRisk,
+    aiWantsGo,
+    aiStrongPick,
+    aiEasyPick,
+    aiNormalPick,
+    aiPickFloor,
+    stealPiFromOpponents,
+    addRankPoints,
+    isUnlocked,
+    nextLockedDiff,
+    renderDiffUI,
+    onDiffRowClick,
+    setMode: (m) => { mode = m === "gostop" ? "gostop" : "matchgo"; S.set("matgo_mode", mode); },
+    getMode: () => mode,
+    getDiff: () => aiDiff,
+    setDiff: (k) => { aiDiff = DIFF_BY_KEY[k] ? k : "easy"; S.set("matgo_ai_diff", aiDiff); },
+    getRankPts: () => rankPts,
+    setRankPts: (v) => { rankPts = Math.max(0, Number(v) || 0); S.set("matgo_rank_pts", rankPts); },
     getG: () => G,
     setG: (g) => { G = g; },
     getOpponentName: () => opponentName,
+    getOpponentName2: () => opponentName2,
     getNextRoundMult: () => nextRoundMult,
     setNextRoundMult: (v) => { nextRoundMult = v; },
     setLastWinner: (v) => { lastWinner = v; },
@@ -2198,6 +2870,7 @@
     setChips: (v) => { chips = v; },
   };
 
+  renderDiffUI();
   startRound();
 })();
 </script>
