@@ -394,6 +394,80 @@
   }
   .seg button.on { background: var(--gold); color: #241604; }
   .rule-text { font-size: 12px; line-height: 1.55; color: rgba(255,248,235,0.86); text-align: left; max-height: 220px; overflow-y: auto; }
+
+  /* ===== Card Motion FX: 패 날아가는 오버레이 ===== */
+  #fxLayer {
+    position: fixed; inset: 0; pointer-events: none; z-index: 70;
+    overflow: hidden; contain: layout paint;
+  }
+  .fly {
+    position: fixed; pointer-events: none; margin: 0; z-index: 1;
+    will-change: transform, opacity; transform-origin: 50% 50%;
+  }
+  .fly > .hwatu { width: 100%; height: 100%; }
+  .fly .hwatu { box-shadow: 0 6px 16px rgba(0,0,0,0.55), inset 0 0 0 1.5px rgba(0,0,0,0.22); }
+  .fly-flip { position: absolute; inset: 0; perspective: 520px; }
+  .fly-flip-in {
+    position: absolute; inset: 0; transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+    transform: rotateY(0deg);
+  }
+  .fly-face {
+    position: absolute; inset: 0; border-radius: 4px; overflow: hidden;
+    -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  }
+  .fly-face.front { transform: rotateY(180deg); background: #e51b1c; }
+  .fly-face.front .hwatu { width: 100%; height: 100%; }
+  .fly-face.back {
+    background: linear-gradient(145deg, #c92525, #7d1111);
+    border: 2px solid #f2dfb3; box-sizing: border-box;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+  }
+  .fly-steal {
+    filter: drop-shadow(0 0 9px rgba(255, 196, 84, 0.95)) drop-shadow(0 0 16px rgba(255, 70, 50, 0.75));
+  }
+  .fly-steal::after {
+    content: ""; position: absolute; left: -85%; top: 20%; width: 120%; height: 60%;
+    background: linear-gradient(90deg, rgba(255,90,50,0) 0%, rgba(255,90,50,0.65) 45%, rgba(255,214,110,0.9) 100%);
+    filter: blur(6px); border-radius: 12px; z-index: -1;
+  }
+  .fly-ghost { z-index: 2; }
+  #fxLayer .fx-flash {
+    position: fixed; border-radius: 12px; pointer-events: none; z-index: 0;
+    background: radial-gradient(circle, rgba(255,236,160,0.95) 0%, rgba(255,196,84,0.55) 42%, rgba(255,196,84,0) 72%);
+    transform: translate(-50%, -50%) scale(0.4); opacity: 0;
+  }
+  .fx-shake { animation: fxShake 0.34s ease; }
+  @keyframes fxShake {
+    0% { transform: translate(0, 0); }
+    15% { transform: translate(-5px, 2px) rotate(-0.4deg); }
+    35% { transform: translate(5px, -2px) rotate(0.4deg); }
+    55% { transform: translate(-4px, 1px); }
+    75% { transform: translate(3px, -1px); }
+    100% { transform: translate(0, 0); }
+  }
+  .floor-slot.fx-match .hwatu { animation: fxMatchGlow 0.62s ease-out; }
+  @keyframes fxMatchGlow {
+    0% { box-shadow: 0 0 0 0 rgba(255,225,105,0); }
+    28% { box-shadow: 0 0 0 3px #ffe169, 0 0 18px 5px rgba(255,225,105,0.9); }
+    100% { box-shadow: 0 0 0 2px rgba(255,225,105,0.9), 0 0 10px rgba(255,225,105,0.45); }
+  }
+  .floor-slot.fx-land .floor-stack { animation: fxLand 0.22s ease-out; }
+  @keyframes fxLand {
+    0% { transform: translateY(-6px) scale(1.08); }
+    60% { transform: translateY(1px) scale(0.98); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  .banner.hit { animation: bannerHit 0.32s cubic-bezier(.2, 1.4, .4, 1); }
+  @keyframes bannerHit {
+    0% { transform: translate(-50%, -50%) scale(0.55) rotate(-3deg); }
+    60% { transform: translate(-50%, -50%) scale(1.14) rotate(1deg); }
+    100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .deck-stack.flipping, .floor-slot.fx-match .hwatu, .floor-slot.fx-land .floor-stack,
+    .banner, .banner.show, .banner.hit, .fx-shake { animation: none !important; }
+    .banner { transition: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -730,6 +804,7 @@
   }
 
   function startRound() {
+    try { FX.clear(); } catch {}
     opponentName = pickOpponentName();
     const deck = shuffle(buildDeck());
     // Deal 10 each, 8 floor; avoid 4 of same month on floor
@@ -850,6 +925,7 @@
 
   function stealPi(fromSide, toSide, count = 1) {
     let stolen = 0;
+    stealPi.last = null; // 모션용: 마지막으로 뺏어온 피 카드
     // Prefer single pi first
     for (let i = 0; i < count; i++) {
       let idx = fromSide.cap.findIndex(c => c.type === "pi");
@@ -858,6 +934,7 @@
       const [c] = fromSide.cap.splice(idx, 1);
       toSide.cap.push(c);
       stolen++;
+      stealPi.last = c;
     }
     return stolen;
   }
@@ -865,15 +942,449 @@
   function showBanner(text, sub = "") {
     const el = document.getElementById("banner");
     el.innerHTML = text + (sub ? `<small>${sub}</small>` : "");
-    el.classList.add("show");
+    el.classList.remove("hit");
+    void el.offsetWidth;
+    el.classList.add("show", "hit");
     clearTimeout(showBanner._t);
-    showBanner._t = setTimeout(() => el.classList.remove("show"), 1300);
+    showBanner._t = setTimeout(() => el.classList.remove("show", "hit"), 1300);
   }
   function setHint(t) { document.getElementById("hintBar").textContent = t; }
+
+  // ===== Card Motion FX =====
+  // 외부 라이브러리 없이 getBoundingClientRect + 오버레이 클론 + Web Animations로 패 움직임을 보여 준다.
+  // Node 테스트 하네스(rAF·DOM 없음)나 prefers-reduced-motion 환경에서는 enabled()가 false라 전부 즉시 스킵된다.
+  const FX = (() => {
+    const T = { hand: 230, deck: 245, hold: 70, collect: 250, steal: 230, sweep: 230, bomb: 210 };
+    const hasDOM = typeof document !== "undefined" && !!document.body && typeof window.requestAnimationFrame === "function";
+    const reduceMQ = (typeof window.matchMedia === "function") ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    let ghost = null;      // 바닥에 매칭되어 잠깐 머무는 손패 클론
+    let ghostTimer = null;
+    let gen = 0;           // 새 판/정리 때마다 올려 진행 중인 모션을 무효화
+
+    function enabled() {
+      if (!hasDOM) return false;
+      if (window.__matgoNoFx === true) return false;
+      if (reduceMQ && reduceMQ.matches) return false;
+      return true;
+    }
+    function alive(g) { return g === gen; }
+    function layer() {
+      let l = document.getElementById("fxLayer");
+      if (!l) {
+        l = document.createElement("div");
+        l.id = "fxLayer";
+        l.setAttribute("aria-hidden", "true");
+        document.body.appendChild(l);
+      }
+      return l;
+    }
+    function rectOf(node) {
+      try {
+        if (!node || typeof node.getBoundingClientRect !== "function") return null;
+        const r = node.getBoundingClientRect();
+        if (!r || r.width <= 0 || r.height <= 0) return null;
+        return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+      } catch { return null; }
+    }
+    function rectAt(rect, dx = 0, dy = 0) {
+      return { left: rect.left + dx, top: rect.top + dy, width: rect.width, height: rect.height, cx: rect.cx + dx, cy: rect.cy + dy };
+    }
+    function rectWH(cx, cy, w, h) {
+      return { left: cx - w / 2, top: cy - h / 2, width: w, height: h, cx, cy };
+    }
+    function dropGhost() {
+      if (ghostTimer) { clearTimeout(ghostTimer); ghostTimer = null; }
+      if (ghost) { try { ghost.remove(); } catch {} ghost = null; }
+    }
+    function clear() {
+      gen++;
+      try { dropGhost(); } catch {}
+      try {
+        const l = document.getElementById("fxLayer");
+        if (l) l.innerHTML = "";
+        document.querySelectorAll(".fx-shake").forEach(n => n.classList.remove("fx-shake"));
+        document.querySelectorAll(".fx-match, .fx-land").forEach(n => n.classList.remove("fx-match", "fx-land"));
+      } catch {}
+    }
+
+    function tween(el, frames, opts) {
+      return new Promise(resolve => {
+        let done = false;
+        const finish = () => { if (!done) { done = true; resolve(); } };
+        const dur = Math.max(0, opts.duration || 0);
+        const delay = Math.max(0, opts.delay || 0);
+        try {
+          if (typeof el.animate === "function") {
+            const a = el.animate(frames, { duration: dur, delay, easing: opts.easing || "cubic-bezier(.25,.75,.3,1)", fill: "forwards" });
+            a.onfinish = finish;
+            a.oncancel = finish;
+          } else {
+            el.style.transition = `transform ${dur}ms ${opts.easing || "ease"} ${delay}ms, opacity ${dur}ms linear ${delay}ms`;
+            const last = frames[frames.length - 1];
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+              el.style.transform = last.transform;
+              if (last.opacity !== undefined) el.style.opacity = last.opacity;
+            }));
+          }
+        } catch {}
+        setTimeout(finish, dur + delay + 140);
+      });
+    }
+
+    function makeCard(card, rect, opts = {}) {
+      const wrap = document.createElement("div");
+      wrap.className = "fly" + (opts.cls ? " " + opts.cls : "");
+      wrap.style.left = rect.left + "px";
+      wrap.style.top = rect.top + "px";
+      wrap.style.width = rect.width + "px";
+      wrap.style.height = rect.height + "px";
+      const fs = Math.max(6.5, Math.min(10, rect.height / 7.6));
+      if (opts.back) {
+        // 덱/상대 패: 뒷면에서 앞면으로 뒤집히며 등장
+        const flip = document.createElement("div");
+        flip.className = "fly-flip";
+        const inner = document.createElement("div");
+        inner.className = "fly-flip-in";
+        const front = document.createElement("div");
+        front.className = "fly-face front";
+        const hw = document.createElement("div");
+        hw.className = "hwatu";
+        hw.style.width = "100%"; hw.style.height = "100%"; hw.style.fontSize = fs.toFixed(1) + "px";
+        hw.innerHTML = cardHTML(card);
+        front.appendChild(hw);
+        const back = document.createElement("div");
+        back.className = "fly-face back";
+        inner.appendChild(back);
+        inner.appendChild(front);
+        flip.appendChild(inner);
+        wrap.appendChild(flip);
+        wrap._flip = inner;
+      } else {
+        const hw = document.createElement("div");
+        hw.className = "hwatu";
+        hw.style.width = "100%"; hw.style.height = "100%"; hw.style.fontSize = fs.toFixed(1) + "px";
+        hw.innerHTML = cardHTML(card);
+        wrap.appendChild(hw);
+      }
+      layer().appendChild(wrap);
+      return wrap;
+    }
+
+    function animFlight(el, from, to, opts = {}) {
+      const dx = to.cx - from.cx, dy = to.cy - from.cy;
+      const sc = from.width ? (to.width / from.width) : 1;
+      const arc = opts.arc || 0;
+      const rot = opts.rot || 0;
+      const frames = [
+        { transform: "translate(0px, 0px) scale(1) rotate(0deg)", opacity: 1 },
+        { transform: `translate(${(dx * 0.55).toFixed(1)}px, ${(dy * 0.55 - arc).toFixed(1)}px) scale(${(1 + (sc - 1) * 0.55).toFixed(3)}) rotate(${(rot * 0.5).toFixed(1)}deg)`, opacity: 1, offset: 0.55 },
+        { transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sc.toFixed(3)}) rotate(${rot}deg)`, opacity: 1 }
+      ];
+      return tween(el, frames, { duration: opts.duration || T.hand, delay: opts.delay || 0, easing: opts.easing || "cubic-bezier(.22,.72,.28,1)" });
+    }
+
+    function animFlip(el, opts = {}) {
+      if (!el || !el._flip) return Promise.resolve();
+      return tween(el._flip, [
+        { transform: "rotateY(0deg)" },
+        { transform: "rotateY(180deg)" }
+      ], { duration: opts.duration || 175, delay: opts.delay || 0, easing: "ease-in-out" });
+    }
+
+    function flash(rect, size = 2, duration = 260) {
+      try {
+        const d = Math.max(rect.width, rect.height) * size;
+        const f = document.createElement("div");
+        f.className = "fx-flash";
+        f.style.left = rect.cx + "px";
+        f.style.top = rect.cy + "px";
+        f.style.width = d + "px";
+        f.style.height = d + "px";
+        layer().appendChild(f);
+        tween(f, [
+          { opacity: 0, transform: "translate(-50%,-50%) scale(0.35)" },
+          { opacity: 1, transform: "translate(-50%,-50%) scale(0.85)", offset: 0.35 },
+          { opacity: 0, transform: "translate(-50%,-50%) scale(1.25)" }
+        ], { duration, easing: "ease-out" }).then(() => { try { f.remove(); } catch {} });
+      } catch {}
+    }
+
+    function shake() {
+      try {
+        const t = document.querySelector(".table");
+        if (!t) return;
+        t.classList.remove("fx-shake");
+        void t.offsetWidth;
+        t.classList.add("fx-shake");
+        setTimeout(() => t.classList.remove("fx-shake"), 460);
+      } catch {}
+    }
+
+    function markSlot(slot, cls) {
+      try {
+        if (!slot) return;
+        slot.classList.remove(cls);
+        void slot.offsetWidth;
+        slot.classList.add(cls);
+      } catch {}
+    }
+
+    // 렌더 전 좌표 스냅샷 (render()가 DOM을 새로 그리기 전에 호출)
+    function snap() {
+      try {
+        const s = {
+          floorCards: {}, floorSlots: {}, hand: {}, capPi: { pl: null, ai: null }, cap: { pl: null, ai: null },
+          deck: rectOf(document.getElementById("deckStack")), aiHand: null, ghost: null,
+          vw: window.innerWidth || 0, vh: window.innerHeight || 0
+        };
+        document.querySelectorAll("#floorGrid .floor-slot").forEach(slot => {
+          const m = slot.getAttribute("data-m");
+          if (m) s.floorSlots[m] = rectOf(slot.querySelector(".floor-stack")) || rectOf(slot);
+          slot.querySelectorAll(".hwatu[data-id]").forEach(h => {
+            const r = rectOf(h);
+            if (r) s.floorCards[h.getAttribute("data-id")] = r;
+          });
+        });
+        document.querySelectorAll("#plHand .hand-card-btn[data-id]").forEach(b => {
+          const r = rectOf(b.querySelector(".hwatu")) || rectOf(b);
+          if (r) s.hand[b.getAttribute("data-id")] = r;
+        });
+        s.capPi.pl = rectOf(document.querySelector('#plCap .cap-group[data-kind="pi"]'));
+        s.capPi.ai = rectOf(document.querySelector('#aiCap .cap-group[data-kind="pi"]'));
+        s.cap.pl = rectOf(document.getElementById("plCap"));
+        s.cap.ai = rectOf(document.getElementById("aiCap"));
+        const aiR = rectOf(document.getElementById("aiHand"));
+        if (aiR) s.aiHand = rectWH(aiR.cx, aiR.cy, 22, 36);
+        const g = rectOf(ghost);
+        if (g) s.ghost = g;
+        return s;
+      } catch { return null; }
+    }
+
+    function capTarget(sideKey, card) {
+      try {
+        const capEl = document.getElementById(sideKey + "Cap");
+        if (!capEl || typeof capEl.querySelector !== "function") return null;
+        const capR = rectOf(capEl);
+        const mini = capEl.querySelector('.card-mini[data-id="' + card.id + '"]');
+        const r = rectOf(mini);
+        const w = 22, h = 36;
+        if (!r) return capR ? rectWH(capR.cx, capR.cy, w, h) : null;
+        let cx = r.cx, cy = r.cy;
+        if (capR) {
+          cx = Math.max(capR.left + 14, Math.min(capR.right - 14, cx));
+          cy = Math.max(capR.top + 10, Math.min(capR.bottom - 10, cy));
+        }
+        return { rect: rectWH(cx, cy, w, h), mini };
+      } catch { return null; }
+    }
+
+    async function collectToCap(sideKey, items, opts = {}) {
+      const dur = opts.duration || T.collect;
+      const stagger = opts.stagger === undefined ? 24 : opts.stagger;
+      const tasks = [];
+      let i = 0;
+      for (const it of items) {
+        if (!it || !it.card || !it.from) continue;
+        const tgt = capTarget(sideKey, it.card);
+        if (!tgt) continue;
+        const mini = tgt.mini;
+        if (mini) mini.style.opacity = "0";
+        const el = makeCard(it.card, it.from, {});
+        const delay = i * stagger;
+        tasks.push((async () => {
+          await animFlight(el, it.from, tgt.rect, { duration: dur, arc: 16, delay, easing: "cubic-bezier(.3,.6,.25,1)" });
+          try { el.remove(); } catch {}
+          if (mini) mini.style.opacity = "";
+        })());
+        i++;
+      }
+      await Promise.all(tasks);
+    }
+
+    async function stealPiFx(pre, oppKey, sideKey, card, g) {
+      if (!card || !alive(g)) return;
+      const from = pre.capPi[oppKey] || pre.cap[oppKey];
+      if (!from) return;
+      const tgt = capTarget(sideKey, card);
+      if (!tgt) return;
+      const mini = tgt.mini;
+      if (mini) mini.style.opacity = "0";
+      const el = makeCard(card, from, { cls: "fly-steal" });
+      await animFlight(el, from, tgt.rect, { duration: T.steal, arc: -10, rot: 8, easing: "cubic-bezier(.25,.8,.3,1)" });
+      try { el.remove(); } catch {}
+      if (mini) mini.style.opacity = "";
+    }
+
+    // ① 손패 → 바닥 (맞는 패 없음: 그 자리에 툭 안착)
+    async function handToFloor(pre, who, card, g) {
+      const isAi = who !== "pl";
+      const from = isAi ? pre.aiHand : pre.hand[card.id];
+      const targetEl = document.querySelector('#floorGrid .hwatu[data-id="' + card.id + '"]');
+      const to = rectOf(targetEl);
+      if (!from || !to) return;
+      targetEl.style.opacity = "0";
+      const el = makeCard(card, from, { back: isAi });
+      const flipP = isAi ? animFlip(el, { duration: 165 }) : Promise.resolve();
+      await animFlight(el, from, to, { duration: T.hand, arc: 14, rot: isAi ? -4 : 0 });
+      flipP.catch(() => {});
+      try { el.remove(); } catch {}
+      targetEl.style.opacity = "";
+      markSlot(targetEl.closest ? targetEl.closest(".floor-slot") : null, "fx-land");
+    }
+
+    // ① 손패 → 바닥 매칭 (맞는 패 위에 착지 + 금빛 강조, 덱 뽑기 전까지 고스트로 머무름)
+    async function handToMatch(pre, who, card, handMatches, g) {
+      const isAi = who !== "pl";
+      const from = isAi ? pre.aiHand : pre.hand[card.id];
+      const baseCard = pre.floorCards[handMatches[handMatches.length - 1].id] || pre.floorSlots[card.m];
+      if (!from || !baseCard) return;
+      const to = rectAt(baseCard, 9, -3);
+      const slot = document.querySelector('#floorGrid .floor-slot[data-m="' + card.m + '"]');
+      const el = makeCard(card, from, { back: isAi, cls: "fly-ghost" });
+      const flipP = isAi ? animFlip(el, { duration: 165 }) : Promise.resolve();
+      await animFlight(el, from, to, { duration: T.hand, arc: 14, rot: isAi ? -4 : 0 });
+      flipP.catch(() => {});
+      if (!alive(g)) { try { el.remove(); } catch {} return; }
+      dropGhost();
+      ghost = el;
+      ghostTimer = setTimeout(() => { if (ghost === el) dropGhost(); }, 2600);
+      markSlot(slot, "fx-match");
+    }
+
+    // ①③ 3장 뻑 먹기: 손패 → 바닥 3장 위로 → 반짝 → 4장 캡으로 수거 (+피 도둑)
+    async function handSweep(pre, who, card, handMatches, stolenCard, g) {
+      const isAi = who !== "pl";
+      const stackR = pre.floorSlots[card.m];
+      const from = isAi ? pre.aiHand : pre.hand[card.id];
+      if (!stackR || !from) return;
+      const dest = rectWH(stackR.cx, stackR.cy, 40, 65);
+      const el = makeCard(card, from, { back: isAi });
+      const flipP = isAi ? animFlip(el, { duration: 165 }) : Promise.resolve();
+      await animFlight(el, from, dest, { duration: T.sweep, arc: 14, rot: isAi ? -4 : 0 });
+      flipP.catch(() => {});
+      try { el.remove(); } catch {}
+      if (!alive(g)) return;
+      flash(dest, 2.1, 280);
+      await sleep(80);
+      if (!alive(g)) return;
+      const items = [{ card, from: dest }].concat(handMatches.map(c => ({ card: c, from: pre.floorCards[c.id] || dest })));
+      await collectToCap(who, items, { duration: T.collect, stagger: 26 });
+      if (stolenCard) await stealPiFx(pre, who === "pl" ? "ai" : "pl", who, stolenCard, g);
+    }
+
+    // ⑤ 폭탄: 손패 3장이 바닥으로 몰아치듯 → 화면 흔들림 + 섬광 → 4장 수거 (+피 도둑)
+    async function bomb(pre, opts, g) {
+      const { who, handCards, floorCards, stolenCard } = opts;
+      const isAi = who !== "pl";
+      const m = handCards[0].m;
+      const stackR = pre.floorSlots[m] || (floorCards[0] && pre.floorCards[floorCards[0].id]);
+      if (!stackR) return;
+      const dest = rectWH(stackR.cx, stackR.cy, 40, 65);
+      const jobs = [];
+      handCards.forEach((c, i) => {
+        const from = isAi ? pre.aiHand : (pre.hand[c.id] || pre.hand[handCards[0].id]);
+        if (!from) return;
+        const el = makeCard(c, from, { back: isAi });
+        if (isAi) animFlip(el, { duration: 165 }).catch(() => {});
+        jobs.push(animFlight(el, from, rectAt(dest, (i - 1) * 8, (1 - i) * 4), { duration: T.bomb, arc: 20 + i * 5, rot: isAi ? -5 : (i - 1) * 5 }).then(() => { try { el.remove(); } catch {} }));
+      });
+      await Promise.all(jobs);
+      if (!alive(g)) return;
+      shake();
+      flash(dest, 2.5, 300);
+      await sleep(90);
+      if (!alive(g)) return;
+      const items = handCards.map(c => ({ card: c, from: dest })).concat(floorCards.map(c => ({ card: c, from: pre.floorCards[c.id] || dest })));
+      await collectToCap(who, items, { duration: T.collect, stagger: 22 });
+      if (stolenCard) await stealPiFx(pre, who === "pl" ? "ai" : "pl", who, stolenCard, g);
+    }
+
+    function fromRectFor(pre, card, plan, drawnDest) {
+      if (plan.drawn && card.id === plan.drawn.id) return drawnDest || pre.floorSlots[card.m] || pre.deck;
+      if (pre.floorCards[card.id]) return pre.floorCards[card.id];
+      if (plan.playedCard && card.id === plan.playedCard.id) return pre.ghost || pre.floorSlots[card.m] || pre.hand[card.id];
+      return pre.floorSlots[card.m] || pre.hand[card.id] || pre.deck;
+    }
+
+    // ② 덱 뒤집기 → 바닥/매칭 지점 비행 → ③ 수거 비행 → ④ 피 뺏어오기
+    async function resolveDraw(pre, plan, g) {
+      const { added, drawnStays, drawn, sideKey, oppKey, stolenCard } = plan;
+      const deckR = pre.deck;
+      if (!deckR) { dropGhost(); return; }
+      const handSet = new Set(plan.handPair || []);
+      const handItems = added.filter(c => handSet.has(c.id)).map(c => ({ card: c, from: fromRectFor(pre, c, plan, null) })).filter(x => x.from);
+      const otherItems = added.filter(c => !handSet.has(c.id) && c.id !== drawn.id).map(c => ({ card: c, from: fromRectFor(pre, c, plan, null) })).filter(x => x.from);
+      const drawnCollected = added.some(c => c.id === drawn.id);
+
+      // 손패 매칭분은 덱 비행과 동시에 캡으로 수거
+      let handP = Promise.resolve();
+      if (handItems.length) {
+        const gr = rectOf(ghost);
+        if (gr) pre.ghost = gr;
+        dropGhost();
+        handP = collectToCap(sideKey, handItems, { duration: T.collect, stagger: 24 }).catch(() => {});
+      }
+
+      let destR = null, destNode = null, destSlot = null;
+      if (drawnStays) {
+        destNode = document.querySelector('#floorGrid .hwatu[data-id="' + drawn.id + '"]');
+        destR = rectOf(destNode);
+        destSlot = destNode && destNode.closest ? destNode.closest(".floor-slot") : null;
+        if (destNode) destNode.style.opacity = "0";
+      } else {
+        const s = pre.floorSlots[drawn.m];
+        if (s) destR = rectWH(s.cx, s.cy, 40, 65);
+      }
+      if (!destR) {
+        dropGhost();
+        await handP;
+        await collectToCap(sideKey, otherItems, { duration: T.collect, stagger: 24 });
+        if (stolenCard) await stealPiFx(pre, oppKey, sideKey, stolenCard, g);
+        return;
+      }
+
+      const flyEl = makeCard(drawn, deckR, { back: true });
+      const flipP = animFlip(flyEl, { duration: 185 });
+      await animFlight(flyEl, deckR, destR, { duration: T.deck, arc: 26, rot: 5 });
+      flipP.catch(() => {});
+      try { flyEl.remove(); } catch {}
+      if (!alive(g)) { dropGhost(); return; }
+
+      if (drawnStays) {
+        if (destNode) destNode.style.opacity = "";
+        markSlot(destSlot, "fx-land");
+        dropGhost();
+        await handP;
+        if (stolenCard) await stealPiFx(pre, oppKey, sideKey, stolenCard, g);
+        return;
+      }
+
+      // 착지 강조 (금빛 링 + 섬광)
+      const slot = document.querySelector('#floorGrid .floor-slot[data-m="' + drawn.m + '"]');
+      markSlot(slot, "fx-match");
+      flash(destR, 2.0, 260);
+      await sleep(T.hold);
+      if (!alive(g)) return;
+
+      const items = [];
+      if (drawnCollected) items.push({ card: drawn, from: destR });
+      for (const it of otherItems) items.push({ card: it.card, from: it.from || destR });
+      await collectToCap(sideKey, items, { duration: T.collect, stagger: 24 });
+      await handP;
+      if (stolenCard) await stealPiFx(pre, oppKey, sideKey, stolenCard, g);
+    }
+
+    return {
+      enabled, gen: () => gen, alive, clear, snap, dropGhost,
+      handToFloor, handToMatch, handSweep, bomb, resolveDraw
+    };
+  })();
 
   // ===== Turn Execution =====
   async function playCard(who, cardId, forceShakeChoice = null) {
     if (busy || G.ended) return;
+    const roundRef = G;
     const side = G[who];
     const opp = G[who === "pl" ? "ai" : "pl"];
     const idx = side.hand.findIndex(c => c.id === cardId);
@@ -889,17 +1400,28 @@
     }
 
     busy = true;
+    const fxOn = FX.enabled();
+    const fxGen = FX.gen();
     // Handle bomb (3 in hand + 1 on floor)
     if (forceShakeChoice === "bomb" && sameHand.length === 3 && sameFloor.length >= 1) {
+      const fxPre = fxOn ? FX.snap() : null;
       side.bomb++;
       const handCards = side.hand.filter(c => c.m === card.m);
       side.hand = side.hand.filter(c => c.m !== card.m);
       G.floor = G.floor.filter(c => c.m !== card.m);
       side.cap.push(...handCards, ...sameFloor);
       const stolen = stealPi(opp, side, 1);
+      const stolenCard = stealPi.last;
       sfx.special();
       showBanner("💣 폭탄!!", stolen ? "피 1장 뺏음 · ×2배!" : "×2배!");
-      await sleep(550);
+      if (fxPre) {
+        render(); // 손패 3장이 빠진 상태를 먼저 반영하고, 오버레이 클론으로 몰아치는 모션을 보여 준다
+        try { await FX.bomb(fxPre, { who, handCards, floorCards: sameFloor, stolenCard }, fxGen); } catch {}
+        if (G !== roundRef || G.ended) return;
+      } else {
+        await sleep(550);
+        if (G !== roundRef) return;
+      }
       await drawAndResolve(who, card.m, true, null, null, 0);
       return;
     }
@@ -909,7 +1431,11 @@
       sfx.special();
       showBanner("🌀 흔들기!", "이번 판 ×2배!");
       await sleep(450);
+      if (G !== roundRef) return;
     }
+
+    // 렌더 전에 손패 패의 출발 좌표를 잡아 둔다 (render가 DOM을 새로 그리므로)
+    const fxPre = fxOn ? FX.snap() : null;
 
     // Remove card from hand
     side.hand.splice(idx, 1);
@@ -917,6 +1443,7 @@
 
     let handMatches = G.floor.filter(c => c.m === card.m);
     let pickedFromHand = null;
+    let sweptStolen = null;
 
     if (handMatches.length === 0) {
       G.floor.push(card);
@@ -928,29 +1455,52 @@
       } else {
         pickedFromHand = pickBestCard(handMatches);
       }
+      if (G !== roundRef) return;
     } else if (handMatches.length === 3) {
       // 먹기 (3장 싹 먹기 + 피 1장 뺏기)
       G.floor = G.floor.filter(c => c.m !== card.m);
       side.cap.push(card, ...handMatches);
       const st = stealPi(opp, side, 1);
+      sweptStolen = stealPi.last;
       sfx.special();
       showBanner("🔥 뻑 먹기!", st ? "피 1장 뺏음!" : "4장 획득!");
     }
 
     render();
-    await sleep(320);
+
+    // ① 손패 → 바닥 모션 (기존 320ms 대기 안에 맞춰 넣어 템포 유지)
+    if (fxPre) {
+      const act = async () => {
+        try {
+          if (handMatches.length === 0) await FX.handToFloor(fxPre, who, card, fxGen);
+          else if (handMatches.length === 3) await FX.handSweep(fxPre, who, card, handMatches, sweptStolen, fxGen);
+          else await FX.handToMatch(fxPre, who, card, handMatches, fxGen);
+        } catch {}
+      };
+      await Promise.all([act(), sleep(320)]);
+    } else {
+      await sleep(320);
+    }
+    if (G !== roundRef) return;
 
     // Draw top card from deck
     await drawAndResolve(who, card.m, handMatches.length === 3, pickedFromHand, card, handMatches.length);
   }
 
   async function drawAndResolve(who, handMonth, alreadySwept3, pickedFromHand, playedCard = null, handMatchCount = 0) {
+    const roundRef = G;
     const side = G[who];
     const opp = G[who === "pl" ? "ai" : "pl"];
     const deckEl = document.getElementById("deckStack");
     deckEl.classList.remove("flipping"); void deckEl.offsetWidth; deckEl.classList.add("flipping");
 
     if (G.deck.length === 0) { finishTurn(who); return; }
+    const fxOn = FX.enabled();
+    const fxGen = FX.gen();
+    const fxPre = fxOn ? FX.snap() : null; // 렌더 전 좌표 스냅샷
+    const capStart = side.cap.length;
+    const handPair = []; // 손패 매칭으로 바로 캡에 들어가는 패 id (모션 구분용)
+    stealPi.last = null;
     const drawn = G.deck.shift();
     sfx.slap();
 
@@ -981,6 +1531,8 @@
       if (pickedFromHand) {
         G.floor = G.floor.filter(c => c.id !== pickedFromHand.id);
         side.cap.push(playedCard, pickedFromHand);
+        if (playedCard) handPair.push(playedCard.id);
+        handPair.push(pickedFromHand.id);
       }
       // Now resolve drawn card against current floor
       const dMatches = G.floor.filter(c => c.m === drawn.m);
@@ -1000,6 +1552,7 @@
         let pickD = null;
         if (who === "pl") pickD = await askPickFloor(dMatches, "뒤집은 패로 가져올 패");
         else pickD = pickBestCard(dMatches);
+        if (G !== roundRef) return;
         G.floor = G.floor.filter(c => c.id !== pickD.id);
         side.cap.push(drawn, pickD);
         sfx.match();
@@ -1021,7 +1574,24 @@
 
     if (events.length) showBanner(events.join(" · "));
     render();
-    await sleep(420);
+
+    // ② 덱 뒤집기 → 바닥/매칭 지점 착지 → ③ 수거 비행 → ④ 피 뺏어오기
+    let fxDone = false;
+    if (fxPre) {
+      try {
+        const added = side.cap.slice(capStart);
+        const plan = {
+          added,
+          drawnStays: G.floor.some(c => c.id === drawn.id),
+          drawn, sideKey: who, oppKey: who === "pl" ? "ai" : "pl",
+          stolenCard: stealPi.last, playedCard, handPair, handMonth
+        };
+        await FX.resolveDraw(fxPre, plan, fxGen);
+        fxDone = true;
+      } catch {}
+      if (G !== roundRef) return;
+    }
+    if (!fxDone) await sleep(420);
 
     // Check win (7점 이상 & 이전 고보다 기본 점수가 올랐을 때)
     const sc = calcScore(side);
@@ -1051,6 +1621,7 @@
 
   function finishTurn(prevWho) {
     if (G.ended) return;
+    try { FX.dropGhost(); } catch {}
     if (G.pl.hand.length === 0 && G.ai.hand.length === 0) {
       // 양쪽 패 소진: 7점을 넘긴 쪽이 있으면 그쪽 승리(둘 다면 점수 높은 쪽), 없으면 나가리
       const plPts = calcScore(G.pl).pts;
@@ -1239,12 +1810,12 @@
     const t = side.cap.filter(c => c.type === "tti");
     const p = side.cap.filter(c => c.type === "pi" || c.type === "ssangpi");
     const pn = piCount(side.cap);
-    const grp = (lbl, list, cnt) => `
-      <div class="cap-group">
+    const grp = (lbl, list, cnt, kind) => `
+      <div class="cap-group" data-kind="${kind}">
         <span class="cap-label">${lbl} <b>${cnt}</b></span>
-        <div class="cap-cards">${list.map(c => `<div class="card-mini">${cardHTML(c)}</div>`).join("")}</div>
+        <div class="cap-cards">${list.map(c => `<div class="card-mini" data-id="${c.id}">${cardHTML(c)}</div>`).join("")}</div>
       </div>`;
-    el.innerHTML = grp("광", g, g.length) + grp("열", y, y.length) + grp("띠", t, t.length) + grp("피", p, pn);
+    el.innerHTML = grp("광", g, g.length, "gwang") + grp("열", y, y.length, "yeol") + grp("띠", t, t.length, "tti") + grp("피", p, pn, "pi");
   }
 
   function render() {
@@ -1299,9 +1870,10 @@
       const list = byMonth[m];
       const slot = document.createElement("div");
       slot.className = "floor-slot";
+      slot.dataset.m = m;
       const stack = document.createElement("div");
       stack.className = "floor-stack";
-      stack.innerHTML = list.map(c => `<div class="hwatu sm">${cardHTML(c)}</div>`).join("");
+      stack.innerHTML = list.map(c => `<div class="hwatu sm" data-id="${c.id}">${cardHTML(c)}</div>`).join("");
       if (list.length >= 3) {
         const bc = document.createElement("span");
         bc.className = "bomb-cnt"; bc.textContent = `${list.length}장`;
@@ -1322,6 +1894,7 @@
       const mMatch = fCounts[c.m] || 0;
       const isShake = hCounts[c.m] === 3;
       b.className = "hand-card-btn" + (mMatch > 0 ? " matchable" : "") + (isShake ? " shake-ready" : "");
+      b.dataset.id = c.id;
       b.disabled = !canPlay;
       let badges = "";
       if (mMatch > 0) badges += `<span class="match-dot">${mMatch >= 3 ? "폭!" : "맞"}</span>`;
