@@ -1295,7 +1295,7 @@
       const hasTr = !!(tr && tr.width > 0 && tr.height > 0);
       const cx = hasTr ? tr.left + tr.width / 2 : vw / 2;
       const cy = hasTr ? tr.top + tr.height / 2 : vh * 0.44;
-      const fanCy = hasTr ? tr.top + tr.height * 0.28 : vh * 0.28;
+      const fanCy = hasTr ? tr.top + tr.height * 0.25 : vh * 0.25;
       shake(true);
       ringBurst(cx, cy, Math.min(vw, vh) * 0.62, { scale: 3.2, duration: 820, color: "gold" });
       ringBurst(cx, cy, Math.min(vw, vh) * 0.42, { scale: 3.6, duration: 660, color: "gold", delay: 110 });
@@ -1304,7 +1304,7 @@
       if (list.length >= 3) {
         let pre = null;
         try { pre = snap(); } catch {}
-        const w = Math.max(64, Math.min(108, vw * 0.19)), h = w * 78 / 48;
+        const w = Math.max(64, Math.min(100, vw * 0.19)), h = w * 78 / 48;
         const jobs = [];
         list.forEach((c, i) => {
           const from = pre ? (isAi ? pre.aiHand : pre.hand[c.id]) : null;
